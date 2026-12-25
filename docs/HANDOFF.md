@@ -22,7 +22,7 @@
 - 已完整對齊 `webapp-kit/docs/MAHJONG-GAME-SPEC.md` 與 `KNOWLEDGE-MAHJONG.md`；已包含 R042 純文字 `v001 by TaiOne`、公開目錄連結與意見許願箱入口。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 將於推送成功後檢查是否執行 `public-directory.mjs` 投遞或同步（更新於下方發布狀態）。
+- 尚未向 `webApps` 公開目錄同步登記（待另行以投遞箱或 `public-directory.mjs` 併入）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -39,9 +39,16 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 預期儲存庫：`https://github.com/peterkuo/mcr-mahjong`（分支 `main`，Pages 來源 `main /`）
-- 預期正式網址：`https://peterkuo.github.io/mcr-mahjong/`
-- 若遇建庫速率限制，補推指令見本節下方。
+- 儲存庫：`https://github.com/peterkuo/mcr-mahjong`（分支 `main`，HEAD `1eeaba9`）
+- Pages 來源：`main /`（`https_enforced: true`；首次建置 `#1503666393` 已觸發）
+- 正式網址：`https://peterkuo.github.io/mcr-mahjong/`
+
+### 補推／重驗指令（備用）
+```powershell
+Set-Location C:\projects\webApp\mcr-mahjong
+gh api repos/peterkuo/mcr-mahjong/pages/builds/latest --jq '{status,commit,error}'
+node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
+```
 
 ## 如何查核線上版本與本機待發布內容
 ```powershell
