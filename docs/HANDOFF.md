@@ -1,0 +1,66 @@
+# 專案交接（`mcr-mahjong`）
+
+## 目標與使用情境
+- 麻將類遊戲家族第五款：**國標麻將（MCR 81 番競技標準）**，對齊首款母版 `taiwan-mahjong`，純靜態、零伺服器、零外連 CDN、純休閒虛擬分數（零賭博）。
+- 支援全裝置：桌機 `1280×800` 單頁雙欄、手機 `390×844` 滿版牌桌與底部 4 分頁（牌桌／記牌／紀錄／評估，兩排 `7+7` 手牌、`0px` 水平溢出）。
+
+## 使用者已確認的偏好、專案例外及原因
+- 使用者於 2026-12-25 全權授權：自主開工、通過 6 道品質驗收、完成本地 `git commit`，並嘗試 `gh` 建庫推送與啟用 GitHub Pages（若遇速率限制則保留本地 commit 並留一鍵補推指令）。
+- 嚴格遵守 `webapp-kit/docs/MAHJONG-GAME-SPEC.md` 憲法：用語統一 `↶ 悔棋 │ ↷ 前進`（禁用「重做」）、輔助評估 `◎ 評估`（禁用「讓子」）。
+- 德文公開目錄名稱為 `Guobiao-Mahjong (81 Fächer)`，避免正規化後碰撞專案 ID `mcr-mahjong`。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心模組：`mahjong-tiles.js`（144 張 `uid 0..143` 純 SVG）、`mcrmj-core.js`（81 番引擎＋五大原則＋8 分起和不含花牌＋一炮多響 `ronTile: true` 守恆＋8 題殘局）、`mcrmj-ai.js`（Pareto 13 張向聽＋特殊牌型向聽＋預計番型與 ≥8 檢查＋L1–L6 嚴格視野隔離）、`mental-poker.js`（257-bit SRA 加密牌牆）、`p2p-net.js`（WebRTC + `BroadcastChannel`）、`app.js`、`locales.js`（18 語系）、`qr.js`。
+- 本機儲存鍵：`mcr-mahjong:state:v1`（`schemaVersion: 1`，含 `try/catch` 容錯，單人／多人計分分離）。
+- 版本與離線：`version.js`（`v001`）、`sw.js`、`offline.html`（由 `tools/offline.mjs` 產生，排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`）。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- MIT License（© 2026 TaiOne）；所有圖示（`icons/app-180/192/512.png`）與牌面 SVG 皆由本專案純程式生成，零外部素材。
+- `offline.html` 已透過 `node tools/offline.mjs` 重建並通過 `tools/verify.mjs` 與 `file://` Edge CDP 實開驗證。
+
+## 本次更新的通用偏好與範本同步狀態
+- 已完整對齊 `webapp-kit/docs/MAHJONG-GAME-SPEC.md` 與 `KNOWLEDGE-MAHJONG.md`；已包含 R042 純文字 `v001 by TaiOne`、公開目錄連結與意見許願箱入口。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- 將於推送成功後檢查是否執行 `public-directory.mjs` 投遞或同步（更新於下方發布狀態）。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\mcr-mahjong
+node tools/offline.mjs
+node --test tools/verify.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs --deals 40
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-e2e-edge.mjs
+node tools/preview.mjs
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/mcr-mahjong`（分支 `main`，Pages 來源 `main /`）
+- 預期正式網址：`https://peterkuo.github.io/mcr-mahjong/`
+- 若遇建庫速率限制，補推指令見本節下方。
+
+## 如何查核線上版本與本機待發布內容
+```powershell
+node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
+```
+
+## 統計、搜尋驗證及索引狀態
+- `site.js` 已配置 GoatCounter 匿名頁面瀏覽統計（僅正式網域線上觸發，不帶私人參數）；`robots.txt` 與 `sitemap.xml`（含 18 語系）已就緒。
+
+## 已測項目與結果、實機待測項目
+- **已通過（全部 7 套驗收）**：詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)。
+  - `verify.mjs`：`16 / 16 PASS`
+  - `test-differential.mjs`：`81/81` 番種、五大原則、8 分不含花牌、無番和、200 局 100% 零和
+  - `test-properties.mjs`：144/136 雙射、`ronTile: true` 一炮多響、Undo/Forward、AI 零洩漏、8 題殘局、`#ioDialog`
+  - `calibrate-levels.mjs --deals 40`：`L3>L1 +21.17`, `L4>L2 +13.43`, `L6>L3 +0.94`, puzzles `8/8`
+  - `test-mutation.mjs`：`12/12 KILLED`
+  - `test-crypto-p2p.mjs`：SRA-144/136、竄改／偽造／重放／亂序／觀戰濾鏡／仲裁全過
+  - `test-e2e-edge.mjs`：`1280×800` 與 `390×844` 皆 `0px` 溢位、QR `<svg>`、`de`/`ar`、雙分頁 P2P、`file://` 離線單檔、`0 Error`
+- **實機待測**：iOS Safari / Android Chrome 手機實機手感、PWA 安裝、WebRTC 跨網 NAT 穿透、以及未來 Beta 轉正式版 Persona QA。
+
+## 已知限制與下一步
+- 下一步：視 `gh-throttle` 與 GitHub API 狀態建庫推送並啟用 GitHub Pages，同步公開清單與進行線上 `smoke.mjs` 驗證。
