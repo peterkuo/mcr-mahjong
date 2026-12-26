@@ -77,6 +77,12 @@ node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
   - **規則終局與 UI 防呆**：`mcrmj-core.js` 於 `settleWins`／`finishDraw` 補上 `#rWinds`（1/2/4 圈）達 `winds * 4` 盤時標記 `matchComplete: true` 與 `totalHands`，結算彈窗顯示「全莊結束・最終排名」與「開新全莊（歸零）」按鈕；`Solo vs AI` 隱藏 `#seatConfigBox` 避免假可控；`#resetScoreBtn` 改為兩段確認防誤觸（R099）；強化 `.table-felt .act-btn.primary` 暖金視覺焦點；手機端（`≤959px`）拉足 `.mq-btn` / `.act-btn` / `.tab-btn` 至 `44px` 熱區（R100）、隱藏 `#clearSelBtn`（改點牌桌空白處取消選牌）並微放大 `.river-tile`。
   - **題庫與戰報分享**：於 `#modeDialog` 的 `#modeSegRow` 新增「8 番做牌題庫（8 題）」一級入口；`#resultShareBtn` 支援一鍵複製「和牌番型戰報摘要＋挑戰連結」。
   - **驗證全數通過（`v002`）**：`offline.mjs`、`verify.mjs`（16/16）、`stability-lint.mjs`（0 error / 0 warn）、`test-differential.mjs`、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）、`test-e2e-edge.mjs`（桌機 1280×800 與手機 390×844 皆 `0px` 溢位、4 分頁 P2P 隱私與離線單檔皆 0 error）、`stability-smoke.mjs`（5/5 gates）。
+- **2026-12-27 版面與共通規範對齊（`layout-spec-fix`）**：
+  - **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：對齊 `tripeaks-solitaire` 以 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`320px–344px`）最上方，左側從頂到底滿屏顯示牌桌，並置於 base CSS 之後確保 cascade 生效，自適應放大桌機手牌（`clamp(38px, 4.4vw, 62px)`、`3:4`）、牌河牌（`clamp(24px, 2.35vw, 33px)`）、副露與中央羅盤，保留 `verify.mjs` 語言選單寬度規則；手機 `390×844` 維持精簡頂列＋滿版牌桌＋底部 4 分頁與 `0px` 溢出。
+  - **明確標示玩家門風／方位（18 語系同步）**：修正 `seatDisplayName()` 以實際門風（`(seat - dealerSeat + 4) % 4`）統一標示四家於座位、計分板、牌譜紀錄、牌河 `aria-label` 與結算明細（玩家顯示「東家（你）」／`East (You)` 等，對手顯示「南家／西家／北家」），消除先前座位風標與名稱不一致問題；同機傳玩防偷窺遮罩同步標示門風與座位號；`locales.js` 18 語系補齊 `east/south/west/north/seatYou`。
+  - **消滅偽按鈕與結算彈窗 `×` 關閉鍵**：將 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button>`（同步更新 `aria-pressed` 與 `disabled`），點擊確實切換評估開關；於 `#roundResult` `.result-card` 右上角新增低調 `×` 關閉鈕（`#resultCloseBtn`，支援 RTL `inset-inline-end` 與 `Escape`），新增 `resultDismissed` 旗標確保關閉後不因重繪重彈，方便檢視殘餘牌面再決定下一步；`.tile-preview-strip` 與 `.risk-dot` 加 `pointer-events: none`。
+  - **E2E 斷言補強與除錯**：修復 `tools/test-e2e-edge.mjs` `finally { process.exit(...) }` 吞掉例外之問題，並新增桌機頂部對齊與右欄收納、手牌放大（`>=50px`）、門風標籤一致、`#evalStatusTag` 真按鈕切換與 `#resultCloseBtn` 關閉持久性斷言。
+  - **驗證全數通過**：`offline.mjs`、`verify.mjs`（16/16）、`stability-lint.mjs`（0 error / 0 warn）、`test-e2e-edge.mjs`（`desktop=0px`、`mobile=0px`、`de/ar=0px`、`p2p-4tab-privacy=OK`、`offline-file=OK`、`errors=0`）。
 - **實機待測**：iOS Safari / Android Chrome 手機實機手感、PWA 安裝、WebRTC 跨網 NAT 穿透、以及未來 Beta 轉正式版 Persona QA。
 
 ## 已知限制與下一步

@@ -263,7 +263,7 @@ html[data-felt="linen"] .table-chip-btn[aria-pressed="true"] { color: #1f4d35; b
   box-shadow: 0 0 0 2px rgba(240, 201, 105, 0.48);
 }
 .seat-wind { font-weight: 800; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.16); font-size: 0.7rem; }
-.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68px; }
+.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 116px; }
 .seat-role { font-size: 0.65rem; color: var(--felt-muted); white-space: nowrap; }
 .seat-dealer { font-size: 0.64rem; font-weight: 800; padding: 0 5px; border-radius: 999px; background: #b83227; color: #fff; white-space: nowrap; }
 .seat-score { font-size: 0.7rem; font-variant-numeric: tabular-nums; color: var(--felt-muted); white-space: nowrap; }
@@ -353,7 +353,7 @@ html[data-felt="linen"] .claim-bar { background: rgba(251, 249, 244, 0.96); }
 /* Self Hand Zone */
 .self-zone { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .self-meta { display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: wrap; min-height: 24px; }
-.tile-preview-strip { min-height: 18px; font-size: 0.74rem; font-weight: 600; color: #f6e2a5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-preview-strip { min-height: 18px; font-size: 0.74rem; font-weight: 600; color: #f6e2a5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 
 .player-hand { display: flex; align-items: flex-end; justify-content: center; gap: 2px; min-height: 68px; padding: 10px 2px 2px; overflow: visible; width: 100%; }
@@ -378,7 +378,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 .tile-btn:hover { transform: translateY(-5px); }
 .tile-btn.selected { transform: translateY(-13px); z-index: 4; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
 .tile-btn.hinted::after { content: ""; position: absolute; bottom: -4px; left: 14%; right: 14%; height: 3.5px; border-radius: 999px; background: #59c983; }
-.tile-btn .risk-dot { position: absolute; top: -3px; right: 1px; width: 8px; height: 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.9); }
+.tile-btn .risk-dot { position: absolute; top: -3px; right: 1px; width: 8px; height: 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.9); pointer-events: none; }
 .risk-dot.safe { background: #38a169; }
 .risk-dot.low { background: #68d391; }
 .risk-dot.mid { background: #dd8b22; }
@@ -471,8 +471,10 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
 .log-seat { font-weight: 700; margin-right: 4px; }
 
 /* Evaluation Panel */
-.status-pill { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; }
+.status-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 10px; min-height: 26px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); cursor: pointer; white-space: nowrap; }
+.status-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.status-pill:disabled { opacity: 0.6; cursor: not-allowed; }
+.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #9ec4ae; }
 .eval-body { font-size: 0.78rem; display: flex; flex-direction: column; gap: 6px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-weight: 700; }
@@ -499,8 +501,9 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
 
 /* Round Result Overlay */
 .round-result { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(16, 26, 22, 0.8); }
-.result-card { width: 100%; max-width: 680px; max-height: 92%; overflow-y: auto; border-radius: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.result-title { margin: 0; font-size: 1.15rem; text-align: center; }
+.result-card { position: relative; width: 100%; max-width: 680px; max-height: 92%; overflow-y: auto; border-radius: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.result-close-btn { position: absolute; top: 8px; inset-inline-end: 8px; width: 32px; height: 32px; min-width: 32px; font-size: 1.05rem; border-radius: 8px; opacity: 0.8; }
+.result-title { margin: 0; padding: 0 34px; font-size: 1.15rem; text-align: center; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
 .result-match-banner { padding: 8px 10px; border-radius: 10px; background: #fcf3dc; border: 1px solid #d9a760; color: #4a3208; font-size: 0.8rem; text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .result-match-banner strong { font-size: 0.88rem; }
@@ -581,6 +584,55 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
 
 .mobile-tabs { display: none; }
 
+/* Desktop >= 960px: Left 100% full-height mahjong table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lang-select { flex: 1 1 auto; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .table-felt { padding: 10px 14px 12px; gap: 6px; }
+  .table-mid { grid-template-columns: minmax(82px, 126px) minmax(0, 1fr) minmax(82px, 126px); gap: 8px; }
+  .seat-name { max-width: 132px; }
+  .seat-backs.vertical { max-width: 112px; }
+  .mj-mini-back { width: 14px; height: 19px; }
+  .mj-tile-sm { width: 24px; height: 32px; }
+  .sd-tiles .mj-tile-sm { width: 26px; height: 35px; }
+  .river-tile { width: clamp(24px, 2.35vw, 33px); height: auto; aspect-ratio: 3 / 4; }
+  .river-left, .river-right { max-height: none; }
+  .compass-hub { min-width: 108px; max-width: 148px; padding: 8px 12px; }
+  .compass-wind { font-size: 1.25rem; }
+  .player-hand { min-height: 82px; padding: 14px 2px 4px; }
+  .tile-btn { width: clamp(38px, 4.4vw, 62px); height: auto; aspect-ratio: 3 / 4; flex: 0 1 62px; }
+}
+
 @media (max-width: 959px) {
   .topbar { padding: 3px 8px 5px; gap: 5px; }
   .brand-row { gap: 5px; }
@@ -604,7 +656,8 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
 
   .table-felt { padding: 5px 5px 6px; border-radius: 10px; gap: 3px; }
   .seat-chip { padding: 1px 6px; gap: 4px; font-size: 0.68rem; }
-  .seat-name { max-width: 48px; }
+  .seat-name { max-width: 100px; }
+  .seat-side .seat-name { max-width: 52px; }
   .seat-role { display: none; }
   .table-mid { grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 3px; }
   .seat-backs.vertical { max-width: 52px; }
@@ -685,7 +738,7 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
           <div id="seat2" class="seat seat-top" data-seat="2">
             <div class="seat-chip">
               <span class="seat-wind" id="seat2Wind">W</span>
-              <span class="seat-name" id="seat2Name">North</span>
+              <span class="seat-name" id="seat2Name">West</span>
               <span class="seat-role" id="seat2Role">AI</span>
               <span class="seat-dealer" id="seat2Dealer" hidden></span>
               <span class="seat-score" id="seat2Score" dir="ltr">0</span>
@@ -702,7 +755,7 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
             <div id="seat1" class="seat seat-side seat-left" data-seat="1">
               <div class="seat-chip">
                 <span class="seat-wind" id="seat1Wind">S</span>
-                <span class="seat-name" id="seat1Name">West</span>
+                <span class="seat-name" id="seat1Name">South</span>
                 <span class="seat-role" id="seat1Role">AI</span>
                 <span class="seat-dealer" id="seat1Dealer" hidden></span>
                 <span class="seat-score" id="seat1Score" dir="ltr">0</span>
@@ -714,24 +767,24 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
 
             <!-- Four-River Center Arena -->
             <div class="center-arena">
-              <div id="river2" class="river river-top" data-river-seat="2" aria-label="North discards"></div>
+              <div id="river2" class="river river-top" data-river-seat="2" aria-label="West discards"></div>
               <div class="river-mid-row">
-                <div id="river1" class="river river-left" data-river-seat="1" aria-label="West discards"></div>
+                <div id="river1" class="river river-left" data-river-seat="1" aria-label="South discards"></div>
                 <div class="compass-hub">
                   <div id="compassWind" class="compass-wind">東</div>
                   <div id="compassWall" class="compass-wall" dir="ltr">83</div>
                   <div id="compassMinFan" class="compass-minfan">≥8</div>
                   <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
                 </div>
-                <div id="river3" class="river river-right" data-river-seat="3" aria-label="East discards"></div>
+                <div id="river3" class="river river-right" data-river-seat="3" aria-label="North discards"></div>
               </div>
-              <div id="river0" class="river river-bottom" data-river-seat="0" aria-label="Your discards"></div>
+              <div id="river0" class="river river-bottom" data-river-seat="0" aria-label="East (You) discards"></div>
             </div>
 
             <div id="seat3" class="seat seat-side seat-right" data-seat="3">
               <div class="seat-chip">
                 <span class="seat-wind" id="seat3Wind">N</span>
-                <span class="seat-name" id="seat3Name">East</span>
+                <span class="seat-name" id="seat3Name">North</span>
                 <span class="seat-role" id="seat3Role">AI</span>
                 <span class="seat-dealer" id="seat3Dealer" hidden></span>
                 <span class="seat-score" id="seat3Score" dir="ltr">0</span>
@@ -765,7 +818,7 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
             <div id="seat0" class="self-meta">
               <div class="seat-chip self-chip">
                 <span class="seat-wind" id="seat0Wind">E</span>
-                <span class="seat-name" id="seat0Name">You</span>
+                <span class="seat-name" id="seat0Name">East (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-dealer" id="seat0Dealer" hidden></span>
                 <span class="seat-score" id="seat0Score" dir="ltr">0</span>
@@ -791,6 +844,7 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
           <!-- End-of-Round Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultMatchBanner" class="result-match-banner" hidden></div>
@@ -868,7 +922,7 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect shanten, effective draws (ukeire), 8-point fan projection, deal-in risk, and recommended discards.</p>
@@ -1221,9 +1275,11 @@ const messages = {
     "tabRecord": "Record",
     "tabEval": "Eval",
     "you": "You",
+    "east": "East",
+    "south": "South",
     "west": "West",
     "north": "North",
-    "east": "East",
+    "seatYou": "{seat} (You)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -1527,9 +1583,11 @@ const messages = {
     "tabRecord": "紀錄",
     "tabEval": "評估",
     "you": "你",
+    "east": "東家",
+    "south": "南家",
     "west": "西家",
     "north": "北家",
-    "east": "東家",
+    "seatYou": "{seat}（你）",
     "seatLabel": "座位 {n}",
     "human": "真人",
     "ai": "電腦",
@@ -1772,7 +1830,7 @@ const messages = {
       modeMenu: "☰ 模式", scoreboard: "计分板", resetScores: "归零", trackerTitle: "34 种牌记牌",
       moveRecord: "牌谱记录", recordIO: "导出／还原", puzzles: "做番题库", evalTitle: "◎ 评估",
       tabTable: "牌桌", tabTracker: "记牌", tabRecord: "记录", tabEval: "评估",
-      you: "你", west: "西家", north: "北家", east: "东家", dealerMark: "庄",
+      you: "你", east: "东家", south: "南家", west: "西家", north: "北家", seatYou: "{seat}（你）", dealerMark: "庄",
       yourTurn: "轮到你", roundComplete: "本盘结束", drawGame: "流局", fanRefTitle: "国标 81 番速查表",
       feedbackLink: "反馈问题／建议", moreApps: "查看 TaiOne 的其他应用 ↗",
       checkUpdate: "检查更新并安装", download: "下载离线 HTML",
@@ -1788,7 +1846,7 @@ const messages = {
       modeMenu: "☰ モード", scoreboard: "スコア", resetScores: "リセット", trackerTitle: "34種牌トラッカー",
       moveRecord: "牌譜", recordIO: "保存／読込", puzzles: "役作り問題", evalTitle: "◎ 評価",
       tabTable: "卓", tabTracker: "残り牌", tabRecord: "記録", tabEval: "評価",
-      you: "あなた", west: "西", north: "北", east: "東", yourTurn: "あなたの手番",
+      you: "あなた", east: "東", south: "南", west: "西", north: "北", seatYou: "{seat}（あなた）", yourTurn: "あなたの手番",
       roundComplete: "局終了", drawGame: "流局", fanRefTitle: "81役早見表",
       feedbackLink: "不具合・要望を送る", moreApps: "TaiOne の他のアプリを見る ↗",
       checkUpdate: "更新を確認してインストール", download: "オフライン HTML を保存",
@@ -1801,7 +1859,7 @@ const messages = {
       pass: "패스", hint: "힌트", deselect: "해제", undo: "↶ 무르기", forward: "↷ 앞으로",
       evalBtn: "◎ 평가", newRound: "↺ 새 판", modeMenu: "☰ 모드", scoreboard: "점수판",
       resetScores: "초기화", tabTable: "테이블", tabTracker: "패 추적", tabRecord: "기록", tabEval: "평가",
-      you: "나", yourTurn: "내 차례", roundComplete: "판 종료", feedbackLink: "문제/제안 보내기",
+      you: "나", east: "동", south: "남", west: "서", north: "북", seatYou: "{seat} (나)", yourTurn: "내 차례", roundComplete: "판 종료", feedbackLink: "문제/제안 보내기",
       moreApps: "TaiOne의 다른 앱 보기 ↗", checkUpdate: "업데이트 확인 및 설치",
       download: "오프라인 HTML 다운로드", fixedVersion: "이 HTML 파일은 온라인에서도 자동 업데이트되지 않습니다."
     },
@@ -1811,6 +1869,7 @@ const messages = {
       discard: "Descartar", pass: "Pasar", hint: "Pista", undo: "↶ Deshacer", forward: "↷ Avanzar",
       evalBtn: "◎ Eval", newRound: "↺ Nueva", modeMenu: "☰ Modo", scoreboard: "Marcador",
       tabTable: "Mesa", tabTracker: "Fichas", tabRecord: "Registro", tabEval: "Eval",
+      east: "Este", south: "Sur", west: "Oeste", north: "Norte", seatYou: "{seat} (Tú)",
       feedbackLink: "Informar problema o sugerencia", moreApps: "Otras apps de TaiOne ↗",
       checkUpdate: "Buscar actualizaciones e instalar", download: "Descargar HTML sin conexión",
       fixedVersion: "Este archivo HTML nunca se actualiza automáticamente, incluso en línea."
@@ -1821,6 +1880,7 @@ const messages = {
       discard: "Descartar", pass: "Passar", hint: "Dica", undo: "↶ Desfazer", forward: "↷ Avançar",
       evalBtn: "◎ Eval", newRound: "↺ Nova", modeMenu: "☰ Modo", scoreboard: "Placar",
       tabTable: "Mesa", tabTracker: "Peças", tabRecord: "Registro", tabEval: "Eval",
+      east: "Leste", south: "Sul", west: "Oeste", north: "Norte", seatYou: "{seat} (Você)",
       feedbackLink: "Relatar problema ou sugestão", moreApps: "Outros apps da TaiOne ↗",
       checkUpdate: "Verificar atualizações e instalar", download: "Baixar HTML offline",
       fixedVersion: "Este arquivo HTML nunca se atualiza sozinho, mesmo online."
@@ -1831,6 +1891,7 @@ const messages = {
       discard: "Défausser", pass: "Passer", hint: "Indice", undo: "↶ Annuler", forward: "↷ Avancer",
       evalBtn: "◎ Éval", newRound: "↺ Nouveau", modeMenu: "☰ Mode", scoreboard: "Score",
       tabTable: "Table", tabTracker: "Tuiles", tabRecord: "Historique", tabEval: "Éval",
+      east: "Est", south: "Sud", west: "Ouest", north: "Nord", seatYou: "{seat} (Vous)",
       feedbackLink: "Signaler un problème / suggestion", moreApps: "Autres applis TaiOne ↗",
       checkUpdate: "Vérifier et installer la mise à jour", download: "Télécharger le HTML hors ligne",
       fixedVersion: "Ce fichier HTML ne se met jamais à jour automatiquement, même en ligne."
@@ -1841,6 +1902,7 @@ const messages = {
       discard: "Abwerfen", pass: "Passen", hint: "Hinweis", undo: "↶ Zurück", forward: "↷ Vorwärts",
       evalBtn: "◎ Bewertung", newRound: "↺ Neu", modeMenu: "☰ Modus", scoreboard: "Punktestand",
       tabTable: "Tisch", tabTracker: "Zähler", tabRecord: "Protokoll", tabEval: "Bewertung",
+      east: "Ost", south: "Süd", west: "West", north: "Nord", seatYou: "{seat} (Du)",
       feedbackLink: "Problem oder Vorschlag melden", moreApps: "Weitere Apps von TaiOne ↗",
       checkUpdate: "Nach Updates suchen und installieren", download: "Offline-HTML herunterladen",
       fixedVersion: "Diese HTML-Datei aktualisiert sich auch online niemals selbst."
@@ -1851,6 +1913,7 @@ const messages = {
       discard: "Scarta", pass: "Passa", hint: "Suggerimento", undo: "↶ Annulla", forward: "↷ Avanti",
       evalBtn: "◎ Valuta", newRound: "↺ Nuova", modeMenu: "☰ Modalità", scoreboard: "Punteggi",
       tabTable: "Tavolo", tabTracker: "Tessere", tabRecord: "Registro", tabEval: "Valuta",
+      east: "Est", south: "Sud", west: "Ovest", north: "Nord", seatYou: "{seat} (Tu)",
       feedbackLink: "Segnala problema o suggerimento", moreApps: "Altre app di TaiOne ↗",
       checkUpdate: "Verifica e installa aggiornamenti", download: "Scarica HTML offline",
       fixedVersion: "Questo file HTML non si aggiorna mai automaticamente, nemmeno online."
@@ -1861,6 +1924,7 @@ const messages = {
       discard: "Сброс", pass: "Пас", hint: "Подсказка", undo: "↶ Назад", forward: "↷ Вперёд",
       evalBtn: "◎ Оценка", newRound: "↺ Новая", modeMenu: "☰ Режим", scoreboard: "Счёт",
       tabTable: "Стол", tabTracker: "Кости", tabRecord: "Запись", tabEval: "Оценка",
+      east: "Восток", south: "Юг", west: "Запад", north: "Север", seatYou: "{seat} (Вы)",
       feedbackLink: "Сообщить о проблеме / идее", moreApps: "Другие приложения TaiOne ↗",
       checkUpdate: "Проверить обновления и установить", download: "Скачать офлайн HTML",
       fixedVersion: "Этот HTML-файл никогда не обновляется сам, даже в сети."
@@ -1871,6 +1935,7 @@ const messages = {
       discard: "Taş At", pass: "Pas", hint: "İpucu", undo: "↶ Geri Al", forward: "↷ İleri",
       evalBtn: "◎ Analiz", newRound: "↺ Yeni", modeMenu: "☰ Mod", scoreboard: "Skor",
       tabTable: "Masa", tabTracker: "Taşlar", tabRecord: "Kayıt", tabEval: "Analiz",
+      east: "Doğu", south: "Güney", west: "Batı", north: "Kuzey", seatYou: "{seat} (Sen)",
       feedbackLink: "Sorun veya öneri bildir", moreApps: "TaiOne uygulamalarını keşfet ↗",
       checkUpdate: "Güncellemeleri kontrol et ve yükle", download: "Çevrimdışı HTML indir",
       fixedVersion: "Bu HTML dosyası çevrimiçi olsa bile kendini güncellemez."
@@ -1881,6 +1946,7 @@ const messages = {
       discard: "رمي", pass: "تخطي", hint: "تلميح", undo: "↶ تراجع", forward: "↷ للأمام",
       evalBtn: "◎ تقييم", newRound: "↺ جديد", modeMenu: "☰ الوضع", scoreboard: "النتائج",
       tabTable: "الطاولة", tabTracker: "القطع", tabRecord: "السجل", tabEval: "تقييم",
+      east: "الشرق", south: "الجنوب", west: "الغرب", north: "الشمال", seatYou: "{seat} (أنت)",
       feedbackLink: "الإبلاغ عن مشكلة أو اقتراح", moreApps: "تطبيقات TaiOne الأخرى ↗",
       checkUpdate: "التحقق من التحديثات والتثبيت", download: "تنزيل ملف HTML دون اتصال",
       fixedVersion: "لا يُحدَّث ملف HTML هذا تلقائيًا حتى عند الاتصال بالإنترنت."
@@ -1890,6 +1956,7 @@ const messages = {
       appTitle: "गुओबियाओ माहजोंग (81 फ़ैन)", share: "साझा करें", discard: "फेंकें", pass: "पास",
       hint: "संकेत", undo: "↶ पूर्ववत", forward: "↷ आगे", evalBtn: "◎ मूल्यांकन",
       tabTable: "मेज़", tabTracker: "टाइल", tabRecord: "रिकॉर्ड", tabEval: "मूल्यांकन",
+      east: "पूर्व", south: "दक्षिण", west: "पश्चिम", north: "उत्तर", seatYou: "{seat} (आप)",
       feedbackLink: "समस्या या सुझाव भेजें", moreApps: "TaiOne के अन्य ऐप देखें ↗",
       checkUpdate: "अपडेट जांचें और इंस्टॉल करें", download: "ऑफ़लाइन HTML डाउनलोड करें",
       fixedVersion: "यह HTML फ़ाइल ऑनलाइन रहने पर भी स्वतः अपडेट नहीं होती।"
@@ -1899,6 +1966,7 @@ const messages = {
       appTitle: "গুওবিয়াও মাহজং (৮১ ফ্যান)", share: "শেয়ার", discard: "ফেলুন", pass: "পাস",
       hint: "ইঙ্গিত", undo: "↶ পূর্বাবস্থায়", forward: "↷ সামনে", evalBtn: "◎ মূল্যায়ন",
       tabTable: "টেবিল", tabTracker: "টাইল", tabRecord: "রেকর্ড", tabEval: "মূল্যায়ন",
+      east: "পূর্ব", south: "দক্ষিণ", west: "পশ্চিম", north: "উত্তর", seatYou: "{seat} (আপনি)",
       feedbackLink: "সমস্যা বা পরামর্শ জানান", moreApps: "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
       checkUpdate: "আপডেট যাচাই ও ইনস্টল করুন", download: "অফলাইন HTML ডাউনলোড করুন",
       fixedVersion: "এই HTML ফাইলটি অনলাইনে থাকলেও নিজে থেকে আপডেট হয় না।"
@@ -1908,6 +1976,7 @@ const messages = {
       appTitle: "Mahjong Guobiao (81 Fan)", share: "Bagikan", discard: "Buang", pass: "Lewat",
       hint: "Petunjuk", undo: "↶ Batal", forward: "↷ Maju", evalBtn: "◎ Eval",
       tabTable: "Meja", tabTracker: "Ubin", tabRecord: "Riwayat", tabEval: "Eval",
+      east: "Timur", south: "Selatan", west: "Barat", north: "Utara", seatYou: "{seat} (Anda)",
       feedbackLink: "Laporkan masalah / saran", moreApps: "Aplikasi TaiOne lainnya ↗",
       checkUpdate: "Periksa pembaruan dan pasang", download: "Unduh HTML luring",
       fixedVersion: "Berkas HTML ini tidak pernah memperbarui dirinya sendiri meskipun daring."
@@ -1917,6 +1986,7 @@ const messages = {
       appTitle: "Mạt chược Quốc Tiêu (81 thế)", share: "Chia sẻ", discard: "Đánh", pass: "Bỏ qua",
       hint: "Gợi ý", undo: "↶ Hoàn tác", forward: "↷ Tiến tới", evalBtn: "◎ Đánh giá",
       tabTable: "Bàn", tabTracker: "Quân", tabRecord: "Lịch sử", tabEval: "Đánh giá",
+      east: "Đông", south: "Nam", west: "Tây", north: "Bắc", seatYou: "{seat} (Bạn)",
       feedbackLink: "Báo lỗi / góp ý", moreApps: "Ứng dụng khác của TaiOne ↗",
       checkUpdate: "Kiểm tra và cài bản cập nhật", download: "Tải HTML ngoại tuyến",
       fixedVersion: "Tệp HTML này không bao giờ tự cập nhật ngay cả khi trực tuyến."
@@ -1926,6 +1996,7 @@ const messages = {
       appTitle: "ไพ่นกกระจอกกั๋วเปียว (81 แบบ)", share: "แชร์", discard: "ทิ้งไพ่", pass: "ผ่าน",
       hint: "คำแนะนำ", undo: "↶ ย้อนกลับ", forward: "↷ ถัดไป", evalBtn: "◎ ประเมิน",
       tabTable: "โต๊ะ", tabTracker: "ติดตามไพ่", tabRecord: "บันทึก", tabEval: "ประเมิน",
+      east: "ตะวันออก", south: "ใต้", west: "ตะวันตก", north: "เหนือ", seatYou: "{seat} (คุณ)",
       feedbackLink: "แจ้งปัญหาหรือข้อเสนอแนะ", moreApps: "แอปอื่นของ TaiOne ↗",
       checkUpdate: "ตรวจสอบและติดตั้งอัปเดต", download: "ดาวน์โหลด HTML ออฟไลน์",
       fixedVersion: "ไฟล์ HTML นี้จะไม่อัปเดตเองแม้เชื่อมต่ออินเทอร์เน็ต"
@@ -6383,6 +6454,7 @@ if (typeof module !== 'undefined' && module.exports) {
   let localReqCounter = 0;
   const p2pPeers = new Map(); // host-only: peerId -> { seat, role }
   let currentRoundProof = null;
+  let resultDismissed = false;
 
   function isP2PGuest() {
     return playMode === 'p2p' && Boolean(activeTransport) && !activeTransport.isHost;
@@ -6477,6 +6549,9 @@ if (typeof module !== 'undefined' && module.exports) {
     const verEl = $('version');
     if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE + ' by TaiOne';
 
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
+
     const fb = $('feedbackLink');
     if (fb && typeof RELEASE === 'string') {
       fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=mcr-mahjong&v=' +
@@ -6527,14 +6602,24 @@ if (typeof module !== 'undefined' && module.exports) {
     else b.textContent = t('modeSolo');
   }
 
+  function seatWindHouse(seat) {
+    const sw = state ? (seat - state.dealerSeat + 4) % 4 : seat;
+    return [t('east'), t('south'), t('west'), t('north')][sw];
+  }
+
   function seatDisplayName(seat) {
+    const windName = seatWindHouse(seat);
     if (playMode === 'p2p') {
-      if (p2pRole === 'spectator') return t('seatLabel', { n: seat + 1 });
-      if (seat === p2pSeat) return t('you');
-      return t('seatLabel', { n: seat + 1 });
+      if (p2pRole === 'spectator') return windName;
+      if (seat === p2pSeat) return t('seatYou', { seat: windName });
+      return windName;
     }
-    if (playMode === 'local') return t('seatLabel', { n: seat + 1 });
-    return [t('you'), t('west'), t('north'), t('east')][seat];
+    if (playMode === 'local') {
+      if (seat === viewingSeat) return t('seatYou', { seat: windName });
+      return windName;
+    }
+    if (seat === 0) return t('seatYou', { seat: windName });
+    return windName;
   }
 
   function isHumanSeat(seat) {
@@ -6599,6 +6684,7 @@ if (typeof module !== 'undefined' && module.exports) {
     selectedTileUid = null;
     hintedTileUid = null;
     currentRoundProof = null;
+    resultDismissed = false;
 
     const rules = C.normalizeRules(o.rules || prefs.rules);
     prefs.rules = rules;
@@ -6647,7 +6733,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function showPassCurtain(seat) {
     const c = $('passCurtain');
     if (!c) return;
-    $('curtainTitle').textContent = t('passCurtainTitle', { name: seatDisplayName(seat) });
+    $('curtainTitle').textContent = t('passCurtainTitle', { name: seatWindHouse(seat) + ' · ' + t('seatLabel', { n: seat + 1 }) });
     $('curtainDesc').textContent = t('passCurtainDesc');
     c.hidden = false;
   }
@@ -6741,6 +6827,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
       const rEl = $('river' + rel);
       if (rEl) {
+        rEl.setAttribute('aria-label', seatDisplayName(seat));
         rEl.innerHTML = pl.discards.map((d, idx) => {
           const dt = T.tileType(d.uid);
           const isLast = state.lastDiscard && state.lastDiscard.seat === seat && idx === pl.discards.length - 1 && !state.lastDiscard.isKakan;
@@ -7075,6 +7162,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const pill = $('evalStatusTag');
     pill.classList.toggle('on', active);
     pill.textContent = !allowed ? t('evalLocked') : active ? t('evalOn') : t('evalOff');
+    pill.setAttribute('aria-pressed', String(active));
+    pill.disabled = !allowed;
 
     const body = $('evalBody');
     if (!active) {
@@ -7145,6 +7234,11 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderRoundResult() {
     const ov = $('roundResult');
     if (!state || state.phase !== 'ended' || !state.result) {
+      resultDismissed = false;
+      ov.hidden = true;
+      return;
+    }
+    if (resultDismissed) {
       ov.hidden = true;
       return;
     }
@@ -7340,6 +7434,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = prev;
     selectedTileUid = null;
     hintedTileUid = null;
+    resultDismissed = false;
     syncAllP2PPeers();
     renderAll();
     scheduleAiIfNeeded();
@@ -7381,7 +7476,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     const prev = C.undoState(state);
-    if (prev) { clearAiTimer(); state = prev; selectedTileUid = null; renderAll(); }
+    if (prev) { clearAiTimer(); state = prev; selectedTileUid = null; resultDismissed = false; renderAll(); }
   }
 
   function handleRedo() {
@@ -7392,6 +7487,7 @@ if (typeof module !== 'undefined' && module.exports) {
       clearAiTimer();
       state = next;
       selectedTileUid = null;
+      resultDismissed = false;
       syncAllP2PPeers();
       renderAll();
       scheduleAiIfNeeded();
@@ -7478,6 +7574,7 @@ if (typeof module !== 'undefined' && module.exports) {
     viewingSeat = 0;
     selectedTileUid = null;
     hintedTileUid = null;
+    resultDismissed = false;
     renderModeBadge();
     renderAll();
   }
@@ -7816,8 +7913,13 @@ if (typeof module !== 'undefined' && module.exports) {
     $('mRedoBtn').addEventListener('click', handleRedo);
     $('evalToggleBtn').addEventListener('click', toggleEval);
     $('mEvalBtn').addEventListener('click', toggleEval);
+    $('evalStatusTag').addEventListener('click', toggleEval);
     $('newRoundBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
     $('mNewBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
+    $('resultCloseBtn')?.addEventListener('click', () => {
+      resultDismissed = true;
+      $('roundResult').hidden = true;
+    });
     $('resultNextBtn').addEventListener('click', () => {
       if (isP2PGuest()) {
         if (p2pRole !== 'spectator') {
@@ -7828,6 +7930,7 @@ if (typeof module !== 'undefined' && module.exports) {
       advanceNextHand();
     });
     $('resultReplayBtn').addEventListener('click', () => {
+      resultDismissed = true;
       $('roundResult').hidden = true;
       setSideTab('record');
       if (window.matchMedia('(max-width: 959px)').matches) setMobileTab('record');
@@ -7930,7 +8033,7 @@ if (typeof module !== 'undefined' && module.exports) {
     $('ioImportBtn').addEventListener('click', () => {
       try {
         const loaded = C.importRecordText($('ioTextarea').value);
-        clearAiTimer(); state = loaded; selectedTileUid = null;
+        clearAiTimer(); state = loaded; selectedTileUid = null; resultDismissed = false;
         $('ioStatus').textContent = t('ioLoaded'); renderAll(); $('ioDialog').close();
       } catch (err) {
         $('ioStatus').textContent = t('ioError') + ' ' + err.message;
@@ -7986,7 +8089,14 @@ if (typeof module !== 'undefined' && module.exports) {
         const hd = $('helpDialog');
         if (hd && !hd.open) hd.showModal();
       }
-      if (e.key === 'Escape') document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      if (e.key === 'Escape') {
+        const openDlgs = document.querySelectorAll('dialog[open]');
+        if (openDlgs.length) openDlgs.forEach(d => d.close());
+        else if (!$('roundResult').hidden) {
+          resultDismissed = true;
+          $('roundResult').hidden = true;
+        }
+      }
     });
 
     $('fatalResetBtn').addEventListener('click', () => {

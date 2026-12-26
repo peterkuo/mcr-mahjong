@@ -91,6 +91,7 @@
   let localReqCounter = 0;
   const p2pPeers = new Map(); // host-only: peerId -> { seat, role }
   let currentRoundProof = null;
+  let resultDismissed = false;
 
   function isP2PGuest() {
     return playMode === 'p2p' && Boolean(activeTransport) && !activeTransport.isHost;
@@ -185,6 +186,9 @@
     const verEl = $('version');
     if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE + ' by TaiOne';
 
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
+
     const fb = $('feedbackLink');
     if (fb && typeof RELEASE === 'string') {
       fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=mcr-mahjong&v=' +
@@ -235,14 +239,24 @@
     else b.textContent = t('modeSolo');
   }
 
+  function seatWindHouse(seat) {
+    const sw = state ? (seat - state.dealerSeat + 4) % 4 : seat;
+    return [t('east'), t('south'), t('west'), t('north')][sw];
+  }
+
   function seatDisplayName(seat) {
+    const windName = seatWindHouse(seat);
     if (playMode === 'p2p') {
-      if (p2pRole === 'spectator') return t('seatLabel', { n: seat + 1 });
-      if (seat === p2pSeat) return t('you');
-      return t('seatLabel', { n: seat + 1 });
+      if (p2pRole === 'spectator') return windName;
+      if (seat === p2pSeat) return t('seatYou', { seat: windName });
+      return windName;
     }
-    if (playMode === 'local') return t('seatLabel', { n: seat + 1 });
-    return [t('you'), t('west'), t('north'), t('east')][seat];
+    if (playMode === 'local') {
+      if (seat === viewingSeat) return t('seatYou', { seat: windName });
+      return windName;
+    }
+    if (seat === 0) return t('seatYou', { seat: windName });
+    return windName;
   }
 
   function isHumanSeat(seat) {
@@ -307,6 +321,7 @@
     selectedTileUid = null;
     hintedTileUid = null;
     currentRoundProof = null;
+    resultDismissed = false;
 
     const rules = C.normalizeRules(o.rules || prefs.rules);
     prefs.rules = rules;
@@ -355,7 +370,7 @@
   function showPassCurtain(seat) {
     const c = $('passCurtain');
     if (!c) return;
-    $('curtainTitle').textContent = t('passCurtainTitle', { name: seatDisplayName(seat) });
+    $('curtainTitle').textContent = t('passCurtainTitle', { name: seatWindHouse(seat) + ' · ' + t('seatLabel', { n: seat + 1 }) });
     $('curtainDesc').textContent = t('passCurtainDesc');
     c.hidden = false;
   }
@@ -449,6 +464,7 @@
 
       const rEl = $('river' + rel);
       if (rEl) {
+        rEl.setAttribute('aria-label', seatDisplayName(seat));
         rEl.innerHTML = pl.discards.map((d, idx) => {
           const dt = T.tileType(d.uid);
           const isLast = state.lastDiscard && state.lastDiscard.seat === seat && idx === pl.discards.length - 1 && !state.lastDiscard.isKakan;
@@ -783,6 +799,8 @@
     const pill = $('evalStatusTag');
     pill.classList.toggle('on', active);
     pill.textContent = !allowed ? t('evalLocked') : active ? t('evalOn') : t('evalOff');
+    pill.setAttribute('aria-pressed', String(active));
+    pill.disabled = !allowed;
 
     const body = $('evalBody');
     if (!active) {
@@ -853,6 +871,11 @@
   function renderRoundResult() {
     const ov = $('roundResult');
     if (!state || state.phase !== 'ended' || !state.result) {
+      resultDismissed = false;
+      ov.hidden = true;
+      return;
+    }
+    if (resultDismissed) {
       ov.hidden = true;
       return;
     }
@@ -1048,6 +1071,7 @@
     state = prev;
     selectedTileUid = null;
     hintedTileUid = null;
+    resultDismissed = false;
     syncAllP2PPeers();
     renderAll();
     scheduleAiIfNeeded();
@@ -1089,7 +1113,7 @@
       return;
     }
     const prev = C.undoState(state);
-    if (prev) { clearAiTimer(); state = prev; selectedTileUid = null; renderAll(); }
+    if (prev) { clearAiTimer(); state = prev; selectedTileUid = null; resultDismissed = false; renderAll(); }
   }
 
   function handleRedo() {
@@ -1100,6 +1124,7 @@
       clearAiTimer();
       state = next;
       selectedTileUid = null;
+      resultDismissed = false;
       syncAllP2PPeers();
       renderAll();
       scheduleAiIfNeeded();
@@ -1186,6 +1211,7 @@
     viewingSeat = 0;
     selectedTileUid = null;
     hintedTileUid = null;
+    resultDismissed = false;
     renderModeBadge();
     renderAll();
   }
@@ -1524,8 +1550,13 @@
     $('mRedoBtn').addEventListener('click', handleRedo);
     $('evalToggleBtn').addEventListener('click', toggleEval);
     $('mEvalBtn').addEventListener('click', toggleEval);
+    $('evalStatusTag').addEventListener('click', toggleEval);
     $('newRoundBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
     $('mNewBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
+    $('resultCloseBtn')?.addEventListener('click', () => {
+      resultDismissed = true;
+      $('roundResult').hidden = true;
+    });
     $('resultNextBtn').addEventListener('click', () => {
       if (isP2PGuest()) {
         if (p2pRole !== 'spectator') {
@@ -1536,6 +1567,7 @@
       advanceNextHand();
     });
     $('resultReplayBtn').addEventListener('click', () => {
+      resultDismissed = true;
       $('roundResult').hidden = true;
       setSideTab('record');
       if (window.matchMedia('(max-width: 959px)').matches) setMobileTab('record');
@@ -1638,7 +1670,7 @@
     $('ioImportBtn').addEventListener('click', () => {
       try {
         const loaded = C.importRecordText($('ioTextarea').value);
-        clearAiTimer(); state = loaded; selectedTileUid = null;
+        clearAiTimer(); state = loaded; selectedTileUid = null; resultDismissed = false;
         $('ioStatus').textContent = t('ioLoaded'); renderAll(); $('ioDialog').close();
       } catch (err) {
         $('ioStatus').textContent = t('ioError') + ' ' + err.message;
@@ -1694,7 +1726,14 @@
         const hd = $('helpDialog');
         if (hd && !hd.open) hd.showModal();
       }
-      if (e.key === 'Escape') document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      if (e.key === 'Escape') {
+        const openDlgs = document.querySelectorAll('dialog[open]');
+        if (openDlgs.length) openDlgs.forEach(d => d.close());
+        else if (!$('roundResult').hidden) {
+          resultDismissed = true;
+          $('roundResult').hidden = true;
+        }
+      }
     });
 
     $('fatalResetBtn').addEventListener('click', () => {
