@@ -67,6 +67,11 @@ node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
   - `test-mutation.mjs`：`12/12 KILLED`
   - `test-crypto-p2p.mjs`：SRA-144/136、竄改／偽造／重放／亂序／觀戰濾鏡／仲裁全過
   - `test-e2e-edge.mjs`：`1280×800` 與 `390×844` 皆 `0px` 溢位、QR `<svg>`、`de`/`ar`、雙分頁 P2P、`file://` 離線單檔、`0 Error`
+- **2026-12-26 七點式穩定性 QA 與千局無頭壓測**：
+  - 修復 6 項局部問題（`mcrmj-core.js`、`app.js`、`p2p-net.js`）：(1) 牌牆最後一張為花牌無可補時改立即轉 `finishDraw` 避免 13 張棄牌；(2) `settleWins`/`finishDraw` 統一清空 `lastDrawnUid`/`justDrewFromKong`/`lastDiscard`/`pendingClaims`/`claimDeclarations`；(3) 核心補齊 `seq` 單調序號、`processedReqIds`（上限 200）冪等去重、`controllerEpoch` 與空牌牆抽牌防衛（Undo/Redo 維持 `seq` 遞增、`exportRecordText`/`importRecordText` 對稱）；(4) 集中 `C.sanitizeStateForPlayer` 並遮罩 `seed`、`lastDrawnUid`、他家暗槓 `tile`/`uids`、`log` 摸牌/暗槓、`pendingClaims`/`claimDeclarations`、`processedReqIds`（UI 暗槓 `-1` 改 4 張牌背）；(5) P2P 客端禁用本地 `applyDiscard`/`submitClaimDeclaration`/`applySelfAction`，統一 `sendTo(hostPeerId)`（含 `action_self`）並加 `roomRound`/`seq` 亂序防護；(6) AI 計時器補齊 `seed`/`seq`/`controllerEpoch`/`isHumanSeat` 二次檢查、集中式 `cleanup()`（含 `pagehide`）與 `heartbeatTimer = null`。
+  - `node tools/state-test.mjs`：`PASS: [mcr-mahjong] 1000 games, 0 errors`（含 `--expose-gc` 50MB 與一般 `node` 120MB 驗證、10% 重複 `reqId`、10% 舊 `seq`、5% `controllerEpoch`、每 5 步序列化與資訊隔離、144/136 雙射與手牌張數守恆、最後花牌與空牌牆防衛檢查）。
+  - 回歸全數通過：`offline.mjs`、`verify.mjs`（16/16）、`stability-lint.mjs`（0 error / 0 warn）、`test-differential.mjs`、`test-properties.mjs`、`test-mutation.mjs`（12/12）、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（4 分頁 P2P 隱私與 `file://` 離線單檔皆 0 error）。
+  - `[KNOWN_BUGS_CANDIDATE]` [補牌終局斷層] 牌牆最後一張為花牌／補牌導致無可補時未判流局，使玩家少 1 張手牌進入棄牌階段 -> 補牌函式必回傳是否補成，無可補立即匯流 `finishDraw` 並統一清空終局暫存欄位（`lastDrawnUid`/`justDrewFromKong`）。
 - **實機待測**：iOS Safari / Android Chrome 手機實機手感、PWA 安裝、WebRTC 跨網 NAT 穿透、以及未來 Beta 轉正式版 Persona QA。
 
 ## 已知限制與下一步
