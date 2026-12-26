@@ -1826,6 +1826,7 @@
       }
       meld.kind = 'kong';
       meld.uids.push(extraUid);
+      meld.addedUid = extraUid;
       state.log.push({ type: 'kakan', seat, tileType: action.tileType });
       drawKongReplacement(state, seat);
       markActionProcessed(state, o);
@@ -1879,6 +1880,7 @@
       if (meld) {
         meld.kind = 'kong';
         meld.uids.push(discardUid);
+        meld.addedUid = discardUid;
       }
       state.log.push({ type: 'kakan', seat: discarderSeat, tileType: T.tileType(discardUid) });
       drawKongReplacement(state, discarderSeat);
@@ -1902,7 +1904,7 @@
     if (wAct.type === 'kong') {
       const used = wp.hand.filter(u => T.tileType(u) === T.tileType(discardUid)).slice(0, 3);
       wp.hand = wp.hand.filter(u => !used.includes(u));
-      wp.melds.push({ kind: 'kong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat });
+      wp.melds.push({ kind: 'kong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat, calledUid: discardUid });
       state.log.push({ type: 'kong', seat: winner.seat, from: discarderSeat, tileType: T.tileType(discardUid) });
       drawKongReplacement(state, winner.seat);
       markActionProcessed(state, o);
@@ -1911,13 +1913,13 @@
     if (wAct.type === 'pong') {
       const used = wp.hand.filter(u => T.tileType(u) === T.tileType(discardUid)).slice(0, 2);
       wp.hand = wp.hand.filter(u => !used.includes(u));
-      wp.melds.push({ kind: 'pong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat });
+      wp.melds.push({ kind: 'pong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat, calledUid: discardUid });
       state.log.push({ type: 'pong', seat: winner.seat, from: discarderSeat, tileType: T.tileType(discardUid) });
     } else if (wAct.type === 'chi') {
       const useUids = wAct.useUids.slice(0, 2);
       wp.hand = wp.hand.filter(u => !useUids.includes(u));
       const allUids = T.sortTiles([...useUids, discardUid]);
-      wp.melds.push({ kind: 'chi', tile: Math.min(...wAct.combo), combo: wAct.combo.slice(), uids: allUids, fromSeat: discarderSeat });
+      wp.melds.push({ kind: 'chi', tile: Math.min(...wAct.combo), combo: wAct.combo.slice(), uids: allUids, fromSeat: discarderSeat, calledUid: discardUid });
       state.log.push({ type: 'chi', seat: winner.seat, from: discarderSeat, tileType: T.tileType(discardUid) });
     }
 
