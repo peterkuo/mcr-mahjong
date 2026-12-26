@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Guobiao Mahjong (MCR)</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -176,6 +176,7 @@
             <div class="result-card">
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
+              <div id="resultMatchBanner" class="result-match-banner" hidden></div>
               <div id="resultCrypto" class="result-crypto" hidden></div>
               <div id="resultBreakdown" class="result-breakdown"></div>
               <div id="resultScores" class="result-scores"></div>
@@ -300,6 +301,7 @@
           <button type="button" class="seg-btn active" data-mode="solo" data-text="modeSolo">Solo vs AI</button>
           <button type="button" class="seg-btn" data-mode="local" data-text="modeLocal">Pass &amp; Play</button>
           <button type="button" class="seg-btn" data-mode="p2p" data-text="modeP2P">Online P2P</button>
+          <button type="button" id="modePuzzleBtn" class="seg-btn" data-mode="puzzle" data-text="openPuzzles">8-Fan Puzzles (8)</button>
         </div>
         <div id="seatConfigBox" class="seat-config-box"></div>
         <div class="field-row">
@@ -426,9 +428,11 @@
     </div>
     <div class="share-content">
       <p id="shareDesc" class="share-desc"></p>
+      <textarea id="shareSummaryBox" class="share-summary-box" rows="3" readonly hidden aria-label="Result summary"></textarea>
       <div id="shareQrBox" class="qr-box" aria-label="QR Code"></div>
       <input id="shareUrlInput" class="text-input share-url" type="text" readonly aria-label="Share link">
       <div class="modal-actions wrap">
+        <button id="shareCopySummaryBtn" type="button" class="act-btn primary" data-text="copySummary" hidden>Copy Summary</button>
         <button id="shareCopyLinkBtn" type="button" class="act-btn primary" data-text="copyLink">Copy Link</button>
         <button id="shareCopyRecordBtn" type="button" class="act-btn" data-text="copyRecord">Copy Record</button>
         <button id="shareNativeBtn" type="button" class="act-btn" data-text="nativeShare" hidden>System Share</button>
@@ -499,7 +503,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=mcr-mahjong&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=mcr-mahjong&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

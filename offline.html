@@ -399,7 +399,8 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
   min-width: 0;
 }
 .act-btn.primary { background: #e9f2ec; color: #1f3b2f; border-color: #9bbca9; }
-.table-felt .act-btn.primary { background: #f4f1e8; color: #213c32; border-color: #fff; }
+.table-felt .act-btn.primary { background: #e8b954; color: #231c0b; border-color: #f6d57a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; color: #fbf9f4; border-color: #1f4031; }
 .table-felt .act-btn { background: rgba(251, 249, 244, 0.92); color: #2c2a26; }
 .act-btn.win-btn { background: #b83227 !important; color: #fff !important; border-color: #ffb2aa !important; }
 .act-btn.subtle { opacity: 0.88; }
@@ -433,6 +434,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 .head-actions { display: flex; gap: 4px; }
 .mini-btn { min-height: 28px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); font-size: 0.72rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .mini-btn:hover { background: var(--surface-2); }
+.mini-btn.confirming { background: #b83227; color: #fff; border-color: #96231a; }
 
 .scoreboard-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .sb-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 2px; text-align: center; min-width: 0; }
@@ -500,6 +502,9 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 .result-card { width: 100%; max-width: 680px; max-height: 92%; overflow-y: auto; border-radius: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .result-title { margin: 0; font-size: 1.15rem; text-align: center; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
+.result-match-banner { padding: 8px 10px; border-radius: 10px; background: #fcf3dc; border: 1px solid #d9a760; color: #4a3208; font-size: 0.8rem; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.result-match-banner strong { font-size: 0.88rem; }
+.result-match-ranks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .result-crypto { font-size: 0.74rem; padding: 4px 8px; border-radius: 8px; background: #e6f2ea; color: #1f4d35; text-align: center; }
 .result-breakdown { display: flex; flex-direction: column; gap: 6px; }
 .tai-box { padding: 7px 9px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 0.8rem; }
@@ -558,6 +563,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 
 .share-content { padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .share-desc { margin: 0; font-size: 0.84rem; text-align: center; color: var(--muted); }
+.share-summary-box { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 8px; font-size: 0.8rem; line-height: 1.45; resize: none; }
 .qr-box { padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
 .share-url { width: 100%; font-size: 0.76rem; }
 
@@ -604,14 +610,14 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
   .seat-backs.vertical { max-width: 52px; }
   .mj-mini-back { width: 9px; height: 12px; }
   .mj-tile-sm { width: 17px; height: 23px; }
-  .river-tile { width: 19px; height: 25px; }
+  .river-tile { width: 21px; height: 28px; }
   .compass-hub { min-width: 68px; max-width: 90px; padding: 4px 5px; }
   .compass-wind { font-size: 0.92rem; }
   .compass-wall { font-size: 0.66rem; }
   .turn-banner { font-size: 0.64rem; }
 
   .mobile-quick-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .mq-btn { min-height: 32px; border-radius: 7px; border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-ink); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .mq-btn { min-height: 44px; border-radius: 8px; border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-ink); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
   .mq-btn:disabled { opacity: 0.4; }
   .mq-btn[aria-pressed="true"] { border-color: #f0c969; color: #f6e2a5; }
 
@@ -622,12 +628,13 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
   .tile-btn.drawn-gap { margin-left: 8px; }
   .tile-btn.selected { transform: translateY(-9px); }
 
-  .hand-actions { gap: 4px; }
-  .act-btn { min-height: 40px; padding: 0 9px; font-size: 0.78rem; flex: 1; }
+  .hand-actions { gap: 5px; }
+  .hand-actions #clearSelBtn { display: none; }
+  .act-btn { min-height: 44px; padding: 0 10px; font-size: 0.82rem; flex: 1; }
   .result-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .mobile-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 4px 6px 6px; background: var(--bg); border-top: 1px solid var(--line); flex-shrink: 0; }
-  .tab-btn { min-height: 40px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .tab-btn { min-height: 44px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
   .tab-btn.active { background: var(--surface); color: var(--accent); border-color: var(--line); }
 
   .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
@@ -646,7 +653,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Guobiao Mahjong (MCR)</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -786,6 +793,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
             <div class="result-card">
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
+              <div id="resultMatchBanner" class="result-match-banner" hidden></div>
               <div id="resultCrypto" class="result-crypto" hidden></div>
               <div id="resultBreakdown" class="result-breakdown"></div>
               <div id="resultScores" class="result-scores"></div>
@@ -910,6 +918,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
           <button type="button" class="seg-btn active" data-mode="solo" data-text="modeSolo">Solo vs AI</button>
           <button type="button" class="seg-btn" data-mode="local" data-text="modeLocal">Pass &amp; Play</button>
           <button type="button" class="seg-btn" data-mode="p2p" data-text="modeP2P">Online P2P</button>
+          <button type="button" id="modePuzzleBtn" class="seg-btn" data-mode="puzzle" data-text="openPuzzles">8-Fan Puzzles (8)</button>
         </div>
         <div id="seatConfigBox" class="seat-config-box"></div>
         <div class="field-row">
@@ -1036,9 +1045,11 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
     </div>
     <div class="share-content">
       <p id="shareDesc" class="share-desc"></p>
+      <textarea id="shareSummaryBox" class="share-summary-box" rows="3" readonly hidden aria-label="Result summary"></textarea>
       <div id="shareQrBox" class="qr-box" aria-label="QR Code"></div>
       <input id="shareUrlInput" class="text-input share-url" type="text" readonly aria-label="Share link">
       <div class="modal-actions wrap">
+        <button id="shareCopySummaryBtn" type="button" class="act-btn primary" data-text="copySummary" hidden>Copy Summary</button>
         <button id="shareCopyLinkBtn" type="button" class="act-btn primary" data-text="copyLink">Copy Link</button>
         <button id="shareCopyRecordBtn" type="button" class="act-btn" data-text="copyRecord">Copy Record</button>
         <button id="shareNativeBtn" type="button" class="act-btn" data-text="nativeShare" hidden>System Share</button>
@@ -1107,7 +1118,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=mcr-mahjong&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=mcr-mahjong&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1128,7 +1139,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1243,7 +1254,7 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust 144-tile Mental Poker (SRA) wall. Simultaneous claim arbitration protects undeclared hands.",
+    "p2pCryptoNote": "Host-relayed real-time P2P room. Concealed hands and the wall are strictly masked per seat and for spectators.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
@@ -1294,7 +1305,7 @@ const messages = {
     "helpMcr": "**MCR 81-Fan & 8-Point Rule.** Standard 144-tile Guobiao Mahjong follows all 5 principles (Non-Repeat, Non-Separation, Non-Identical, Account-Highest, Once-Only). Flowers add +1 pt each but **never count toward the 8-point minimum**.",
     "helpUndo": "**Undo & Forward.** Unlimited undo vs AI; human-to-human games require consent. Use **↶ Undo │ ↷ Forward**.",
     "helpEval": "**Evaluation (◎ Eval).** Shows exact 13-tile shanten (incl. Seven Pairs, 13 Orphans, Knitted), ukeire, projected fan vs 8-point threshold, and deal-in risk using public info only.",
-    "helpCrypto": "**Zero-Trust SRA Wall.** Online P2P shuffles 144 tiles with 257-bit SRA encryption, dead-wall replacement draws, and post-hand verification.",
+    "helpCrypto": "**SRA Shuffle & Masked P2P Sync.** Host shuffles the 144-tile wall with 257-bit SRA proof verification and sends per-seat masked snapshots so guests and spectators never receive concealed tiles or the wall.",
     "helpLeisure": "**Pure Leisure.** Virtual points only—no real money, deposits, or gambling links.",
     "fanRefTitle": "81-Fan Quick Reference",
     "feedbackLink": "Report issue / suggestion",
@@ -1330,6 +1341,16 @@ const messages = {
     "roomStatus": "Room {code} · {role} · {count} connected",
     "onlineOnly": "Online P2P requires the live web version.",
     "scoresReset": "Scores cleared.",
+    "confirmReset": "Confirm?",
+    "undoReqSent": "Undo request sent to opponents…",
+    "roomPrefilled": "Room {code} detected — tap Join or Spectate.",
+    "matchCompleteTitle": "Match Complete ({winds} Wind · {hands} Hands)",
+    "newMatch": "New Match (Reset)",
+    "rankEntry": "#{rank} {name}: {score}",
+    "copySummary": "Copy Summary",
+    "shareSummaryWin": "I won in Guobiao Mahjong (MCR 81-Fan): {fans} ({pts} pts)! Play: {url}",
+    "shareSummaryDraw": "Exhaustive draw in Guobiao Mahjong (MCR 81-Fan) at {hand}! Play: {url}",
+    "openPuzzles": "8-Fan Puzzles (8)",
     "noHint": "No recommendation available right now.",
     "selectFirst": "Tap a tile to raise it first.",
     "pz1Title": "MCR 1: Pure Straight (16 pts)",
@@ -1539,7 +1560,7 @@ const messages = {
     "assistOff": "關閉",
     "assistAll": "全員開啟",
     "assistSeat0": "僅座位 1",
-    "p2pCryptoNote": "零信任 144 張 Mental Poker (SRA) 加密牌牆；吃碰槓和採同步宣告視窗仲裁，不洩漏未宣告手牌。",
+    "p2pCryptoNote": "房主託管即時連線對戰（各座位與觀戰端嚴格遮蔽他家暗牌與牌牆，不洩漏未公開手牌）。",
     "createRoom": "建立房間",
     "joinRoom": "加入",
     "spectate": "觀戰",
@@ -1590,7 +1611,7 @@ const messages = {
     "helpMcr": "**國標 81 番與 8 分起和。** 完整支援五大計分原則（不重複、不拆移、不得相同、就高不就低、套算一次）。花牌自動補花並各計 **+1 分**，但**不計入 8 分起和門檻**；自摸各付「番＋8底」，點和由點炮者付「番＋8底」、另兩家各付「8底」。",
     "helpUndo": "**悔棋與前進。** 單人對電腦隨時無條件同意悔棋；真人間採請求同意制。工具列統一使用 **↶ 悔棋 │ ↷ 前進**。",
     "helpEval": "**即時評估（◎ 評估）。** 僅依自身手牌與公開資訊計算精確 13 張向聽數（含七對、十三么、全不靠、組合龍）、進張枚數、預計番數與是否達 8 分門檻，以及放槍風險。",
-    "helpCrypto": "**零信任加密牌牆。** 線上對戰採 257-bit SRA 可交換加密 144 張牌牆，支援頭端摸牌、尾端補花／補槓與局後自動驗牌。",
+    "helpCrypto": "**SRA 驗牌與遮蔽同步。** 房主端採 257-bit SRA 加密洗牌並提供局後驗牌證明，連線同步時嚴格依座位遮蔽他家暗牌與牌牆，觀戰端亦零洩漏。",
     "helpLeisure": "**純休閒零賭博。** 全站僅使用虛擬分數，無真錢、儲值或任何賭博導流。",
     "fanRefTitle": "國標 81 番速查表",
     "feedbackLink": "回報問題／建議／敲碗",
@@ -1626,6 +1647,16 @@ const messages = {
     "roomStatus": "房號 {code} · {role} · 已連線 {count}",
     "onlineOnly": "線上對戰需使用連網正式版。",
     "scoresReset": "計分板已歸零。",
+    "confirmReset": "確定歸零？",
+    "undoReqSent": "已向對手送出悔棋請求…",
+    "roomPrefilled": "已偵測到房號 {code}，請點擊「加入」或「觀戰」。",
+    "matchCompleteTitle": "全莊結束（{winds} 圈共 {hands} 盤）",
+    "newMatch": "開新全莊（歸零）",
+    "rankEntry": "第 {rank} 名 {name}：{score}",
+    "copySummary": "複製戰報",
+    "shareSummaryWin": "我在國標麻將（MCR 81 番）和出【{fans} · {pts} 分】！來挑戰：{url}",
+    "shareSummaryDraw": "我在國標麻將（MCR 81 番）{hand} 打出流局！來開一局：{url}",
+    "openPuzzles": "8 番做牌題庫（8 題）",
     "noHint": "目前無建議動作。",
     "selectFirst": "請先點選一張手牌升起。",
     "pz1Title": "做番 1：清龍（16 分）",
@@ -4810,6 +4841,8 @@ if (typeof module !== 'undefined' && module.exports) {
     state.justDrewFromKong = false;
     const nextDealer = (state.dealerSeat + 1) % 4;
     const nextRoundWind = nextDealer === 0 ? (state.roundWind + 1) % 4 : state.roundWind;
+    const totalHands = (state.rules.winds || 4) * 4;
+    const matchComplete = state.handNumber >= totalHands;
     state.log.push({ type: 'draw_game' });
     state.result = {
       type: 'draw',
@@ -4818,7 +4851,9 @@ if (typeof module !== 'undefined' && module.exports) {
       deltas: [0, 0, 0, 0],
       nextDealerSeat: nextDealer,
       nextRoundWind,
-      nextHandNumber: state.handNumber + 1
+      nextHandNumber: state.handNumber + 1,
+      matchComplete,
+      totalHands
     };
     return state;
   }
@@ -4939,6 +4974,8 @@ if (typeof module !== 'undefined' && module.exports) {
     // Standard MCR rotates dealer every hand (East->South->West->North across 4 winds)
     const nextDealer = (state.dealerSeat + 1) % 4;
     const nextRoundWind = nextDealer === 0 ? (state.roundWind + 1) % 4 : state.roundWind;
+    const totalHands = (state.rules.winds || 4) * 4;
+    const matchComplete = state.handNumber >= totalHands;
     state.phase = 'ended';
     state.turnPhase = 'ended';
     state.lastDrawnUid = null;
@@ -4953,7 +4990,9 @@ if (typeof module !== 'undefined' && module.exports) {
       deltas: totalDeltas,
       nextDealerSeat: nextDealer,
       nextRoundWind,
-      nextHandNumber: state.handNumber + 1
+      nextHandNumber: state.handNumber + 1,
+      matchComplete,
+      totalHands
     };
     return state;
   }
@@ -6332,7 +6371,9 @@ if (typeof module !== 'undefined' && module.exports) {
   let activeSideTab = 'tracker';
   let aiTimer = null;
   let toastTimer = null;
+  let resetConfirmTimer = null;
   let pendingUndoResolver = null;
+  let pendingUndoDecliner = null;
   let activeTransport = null;
   let p2pRole = 'player';
   let p2pRoomCode = null;
@@ -6536,6 +6577,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function clearTimers() {
     clearAiTimer();
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (resetConfirmTimer) { clearTimeout(resetConfirmTimer); resetConfirmTimer = null; }
   }
 
   function cleanup() {
@@ -6547,6 +6589,7 @@ if (typeof module !== 'undefined' && module.exports) {
     p2pPeers.clear();
     p2pConnectedPeers = 0;
     pendingUndoResolver = null;
+    pendingUndoDecliner = null;
   }
 
   function startNewHand(opts) {
@@ -7125,6 +7168,31 @@ if (typeof module !== 'undefined' && module.exports) {
       $('resultBreakdown').innerHTML = res.winners.map(renderFanBox).join('');
     }
 
+    const mb = $('resultMatchBanner');
+    const nextBtn = $('resultNextBtn');
+    if (mb) {
+      if (res.matchComplete) {
+        const winds = state.rules.winds || 4;
+        const hands = res.totalHands || winds * 4;
+        const ranked = [0, 1, 2, 3]
+          .map(s => ({ seat: s, score: state.scores[s] }))
+          .sort((a, b) => b.score - a.score);
+        mb.hidden = false;
+        mb.innerHTML = '<strong>' + t('matchCompleteTitle', { winds, hands }) + '</strong>' +
+          '<div class="result-match-ranks">' +
+          ranked.map((r, i) => '<span>' + t('rankEntry', {
+            rank: i + 1,
+            name: seatDisplayName(r.seat),
+            score: (r.score >= 0 ? '+' : '') + r.score
+          }) + '</span>').join('') +
+          '</div>';
+      } else {
+        mb.hidden = true;
+        mb.innerHTML = '';
+      }
+    }
+    if (nextBtn) nextBtn.textContent = res.matchComplete ? t('newMatch') : t('nextHand');
+
     const rc = $('resultCrypto');
     if (currentRoundProof) {
       const check = MP.verifyProofBundle(currentRoundProof);
@@ -7265,23 +7333,50 @@ if (typeof module !== 'undefined' && module.exports) {
     });
   }
 
+  function applyLocalUndoAndSync() {
+    const prev = C.undoState(state);
+    if (!prev) return false;
+    clearAiTimer();
+    state = prev;
+    selectedTileUid = null;
+    hintedTileUid = null;
+    syncAllP2PPeers();
+    renderAll();
+    scheduleAiIfNeeded();
+    return true;
+  }
+
   function handleUndo() {
-    if (!state || !state.undoStack.length) { showToast(t('undoEmpty')); return; }
+    if (!state || !state.undoStack || !state.undoStack.length) { showToast(t('undoEmpty')); return; }
+    if (playMode === 'p2p' && activeTransport) {
+      if (isP2PGuest()) {
+        if (p2pRole === 'spectator') return;
+        activeTransport.sendTo(activeTransport.hostPeerId, {
+          type: 'undo_request',
+          seat: p2pSeat,
+          reqId: nextReqId()
+        });
+        showToast(t('undoReqSent'));
+        return;
+      }
+      const humanPeers = [...p2pPeers.entries()].filter(([, info]) => info.role === 'player');
+      if (humanPeers.length > 0) {
+        for (const [peerId] of humanPeers) {
+          activeTransport.sendTo(peerId, { type: 'undo_request', seat: p2pSeat, reqId: nextReqId() });
+        }
+        showToast(t('undoReqSent'));
+        return;
+      }
+      if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
+      return;
+    }
     if (playMode !== 'solo') {
       const dlg = $('undoReqDialog');
       $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(viewingSeat) });
       pendingUndoResolver = () => {
-        const prev = C.undoState(state);
-        if (prev) {
-          clearAiTimer();
-          state = prev;
-          selectedTileUid = null;
-          showToast(t('undoAccepted'));
-          syncAllP2PPeers();
-          renderAll();
-          scheduleAiIfNeeded();
-        }
+        if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
       };
+      pendingUndoDecliner = () => showToast(t('undoDeclined'));
       dlg.showModal();
       return;
     }
@@ -7290,9 +7385,17 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function handleRedo() {
-    if (!state || !state.redoStack.length) { showToast(t('redoEmpty')); return; }
+    if (isP2PGuest()) return;
+    if (!state || !state.redoStack || !state.redoStack.length) { showToast(t('redoEmpty')); return; }
     const next = C.redoState(state);
-    if (next) { clearAiTimer(); state = next; selectedTileUid = null; renderAll(); }
+    if (next) {
+      clearAiTimer();
+      state = next;
+      selectedTileUid = null;
+      syncAllP2PPeers();
+      renderAll();
+      scheduleAiIfNeeded();
+    }
   }
 
   function toggleEval() {
@@ -7316,10 +7419,37 @@ if (typeof module !== 'undefined' && module.exports) {
     return `${base}?lang=${encodeURIComponent(lang)}#${params.join('&')}`;
   }
 
-  function openShareDialog() {
+  function buildResultSummaryText(url) {
+    if (!state || state.phase !== 'ended' || !state.result) return '';
+    const res = state.result;
+    const lang = getActiveLang();
+    const useCn = lang === 'zh-TW' || lang === 'zh-CN' || lang === 'ja';
+    if (res.type === 'draw') {
+      const hand = windLabel(state.roundWind) + state.handNumber;
+      return t('shareSummaryDraw', { hand, url });
+    }
+    const w = res.winners[0];
+    if (!w) return '';
+    const fanNames = w.items.slice(0, 4).map(it => {
+      const entry = C.FAN_TABLE.find(f => f.id === it.key);
+      return useCn && entry ? entry.cn : t('fan_' + it.key);
+    }).join(' + ');
+    return t('shareSummaryWin', { fans: fanNames || t('fanSimple', { n: w.totalFan }), pts: w.totalFan, url });
+  }
+
+  function openShareDialog(fromResult) {
     const url = buildShareUrl();
     $('shareUrlInput').value = url;
     $('shareDesc').textContent = t('shareDesc');
+    const summaryText = buildResultSummaryText(url);
+    const hasSummary = Boolean(summaryText && (fromResult === true || (state && state.phase === 'ended')));
+    const sumBox = $('shareSummaryBox');
+    const sumBtn = $('shareCopySummaryBtn');
+    if (sumBox) {
+      sumBox.hidden = !hasSummary;
+      sumBox.value = hasSummary ? summaryText : '';
+    }
+    if (sumBtn) sumBtn.hidden = !hasSummary;
     const qrBox = $('shareQrBox');
     try { qrBox.innerHTML = QrEncode(url, 'L').toSvg({ pixelSize: 180, margin: 2 }); }
     catch { qrBox.textContent = url; }
@@ -7367,6 +7497,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const preset = C.detectPreset(r);
     document.querySelectorAll('#presetSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
     $('p2pLobbyBox').hidden = playMode !== 'p2p';
+    $('seatConfigBox').hidden = playMode === 'solo';
     renderSeatConfigBox();
   }
 
@@ -7520,6 +7651,51 @@ if (typeof module !== 'undefined' && module.exports) {
       renderAll();
       return;
     }
+    if (msg.type === 'undo_declined') {
+      showToast(t('undoDeclined'));
+      return;
+    }
+    if (msg.type === 'undo_request' && typeof msg.seat === 'number') {
+      if (isP2PGuest()) {
+        if (p2pRole === 'spectator') return;
+        const dlg = $('undoReqDialog');
+        $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(msg.seat) });
+        pendingUndoResolver = () => {
+          activeTransport.sendTo(activeTransport.hostPeerId, { type: 'undo_response', accepted: true, fromSeat: p2pSeat });
+        };
+        pendingUndoDecliner = () => {
+          activeTransport.sendTo(activeTransport.hostPeerId, { type: 'undo_response', accepted: false, fromSeat: p2pSeat });
+        };
+        dlg.showModal();
+        return;
+      }
+      if (activeTransport && activeTransport.isHost && fromPeer && state) {
+        const info = p2pPeers.get(fromPeer);
+        if (!info || info.role !== 'player' || info.seat !== msg.seat) return;
+        const dlg = $('undoReqDialog');
+        $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(msg.seat) });
+        pendingUndoResolver = () => {
+          if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
+        };
+        pendingUndoDecliner = () => {
+          activeTransport.sendTo(fromPeer, { type: 'undo_declined' });
+          showToast(t('undoDeclined'));
+        };
+        dlg.showModal();
+        return;
+      }
+      return;
+    }
+    if (msg.type === 'undo_response' && activeTransport && activeTransport.isHost && fromPeer && state) {
+      const info = p2pPeers.get(fromPeer);
+      if (!info || info.role !== 'player') return;
+      if (msg.accepted) {
+        if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
+      } else {
+        showToast(t('undoDeclined'));
+      }
+      return;
+    }
     if (!activeTransport || !activeTransport.isHost || !fromPeer || !state) return;
     const info = p2pPeers.get(fromPeer);
     if (!info || info.role !== 'player' || info.seat !== msg.seat) return;
@@ -7534,6 +7710,26 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     if (msg.type === 'action_self' && msg.action) {
       try { C.applySelfAction(state, msg.seat, msg.action, actionOpts); afterStateChange(); } catch { /* ignore */ }
+      return;
+    }
+    if (msg.type === 'action_next_hand' && state.phase === 'ended') {
+      advanceNextHand();
+    }
+  }
+
+  function advanceNextHand() {
+    const r = state?.result || {};
+    if (r.matchComplete) {
+      startNewHand({ rules: prefs.rules, dealerSeat: 0, roundWind: 0, handNumber: 1, keepScores: false, useCrypto: playMode === 'p2p' });
+    } else {
+      startNewHand({
+        rules: prefs.rules,
+        dealerSeat: r.nextDealerSeat != null ? r.nextDealerSeat : 0,
+        roundWind: r.nextRoundWind || 0,
+        handNumber: r.nextHandNumber || 1,
+        keepScores: true,
+        useCrypto: playMode === 'p2p'
+      });
     }
   }
 
@@ -7546,8 +7742,8 @@ if (typeof module !== 'undefined' && module.exports) {
       savePrefs();
       renderAll();
     });
-    $('shareBtn').addEventListener('click', openShareDialog);
-    $('resultShareBtn').addEventListener('click', openShareDialog);
+    $('shareBtn').addEventListener('click', () => openShareDialog(false));
+    $('resultShareBtn').addEventListener('click', () => openShareDialog(true));
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
     $('tileIndexToggle').addEventListener('click', () => {
@@ -7606,6 +7802,13 @@ if (typeof module !== 'undefined' && module.exports) {
       if (pz) showToast(t('puzzleHintMsg', { tiles: pz.bestDiscards.join(' / ') }));
     });
     $('clearSelBtn').addEventListener('click', () => { selectedTileUid = null; hintedTileUid = null; renderTable(); });
+    document.querySelector('.center-arena')?.addEventListener('click', e => {
+      if (selectedTileUid !== null && !e.target.closest('button')) {
+        selectedTileUid = null;
+        hintedTileUid = null;
+        renderTable();
+      }
+    });
 
     $('undoBtn').addEventListener('click', handleUndo);
     $('redoBtn').addEventListener('click', handleRedo);
@@ -7616,14 +7819,13 @@ if (typeof module !== 'undefined' && module.exports) {
     $('newRoundBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
     $('mNewBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
     $('resultNextBtn').addEventListener('click', () => {
-      const r = state.result || {};
-      startNewHand({
-        rules: prefs.rules,
-        dealerSeat: r.nextDealerSeat != null ? r.nextDealerSeat : 0,
-        roundWind: r.nextRoundWind || 0,
-        handNumber: r.nextHandNumber || 1,
-        keepScores: true
-      });
+      if (isP2PGuest()) {
+        if (p2pRole !== 'spectator') {
+          activeTransport.sendTo(activeTransport.hostPeerId, { type: 'action_next_hand', seat: p2pSeat });
+        }
+        return;
+      }
+      advanceNextHand();
     });
     $('resultReplayBtn').addEventListener('click', () => {
       $('roundResult').hidden = true;
@@ -7637,8 +7839,14 @@ if (typeof module !== 'undefined' && module.exports) {
     document.querySelectorAll('#modeSegRow .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const m = btn.dataset.mode;
+        if (m === 'puzzle') {
+          $('modeDialog').close();
+          openPuzzleDialog();
+          return;
+        }
         document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
         $('p2pLobbyBox').hidden = m !== 'p2p';
+        $('seatConfigBox').hidden = m === 'solo';
       });
     });
 
@@ -7682,6 +7890,20 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     $('resetScoreBtn').addEventListener('click', () => {
+      const btn = $('resetScoreBtn');
+      if (!btn.classList.contains('confirming')) {
+        btn.classList.add('confirming');
+        btn.textContent = t('confirmReset');
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          btn.classList.remove('confirming');
+          btn.textContent = t('resetScores');
+        }, 3000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      btn.classList.remove('confirming');
+      btn.textContent = t('resetScores');
       if (playMode === 'solo') prefs.scoresSolo = [0, 0, 0, 0];
       else prefs.scoresMulti = [0, 0, 0, 0];
       if (state) state.scores = [0, 0, 0, 0];
@@ -7717,6 +7939,11 @@ if (typeof module !== 'undefined' && module.exports) {
 
     $('puzzleBtn').addEventListener('click', openPuzzleDialog);
 
+    $('shareCopySummaryBtn')?.addEventListener('click', async () => {
+      const txt = $('shareSummaryBox')?.value || $('shareUrlInput').value;
+      try { await navigator.clipboard.writeText(txt); showToast(t('copied')); }
+      catch { $('shareSummaryBox')?.select(); }
+    });
     $('shareCopyLinkBtn').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('shareUrlInput').value); showToast(t('copied')); }
       catch { $('shareUrlInput').select(); }
@@ -7726,17 +7953,22 @@ if (typeof module !== 'undefined' && module.exports) {
       catch { showToast(t('ioError')); }
     });
     $('shareNativeBtn').addEventListener('click', async () => {
-      try { if (navigator.share) await navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }); }
+      const sum = $('shareSummaryBox') && !$('shareSummaryBox').hidden ? $('shareSummaryBox').value : '';
+      try { if (navigator.share) await navigator.share({ title: t('appTitle'), text: sum || undefined, url: $('shareUrlInput').value }); }
       catch { /* cancelled */ }
     });
 
     $('curtainRevealBtn').addEventListener('click', () => { hidePassCurtain(); renderAll(); });
     $('undoAcceptBtn').addEventListener('click', () => {
       $('undoReqDialog').close();
+      pendingUndoDecliner = null;
       if (pendingUndoResolver) { pendingUndoResolver(); pendingUndoResolver = null; }
     });
     $('undoDeclineBtn').addEventListener('click', () => {
-      $('undoReqDialog').close(); pendingUndoResolver = null; showToast(t('undoDeclined'));
+      $('undoReqDialog').close();
+      pendingUndoResolver = null;
+      if (pendingUndoDecliner) { pendingUndoDecliner(); pendingUndoDecliner = null; }
+      else showToast(t('undoDeclined'));
     });
 
     $('helpFeltSelect').addEventListener('change', e => { prefs.felt = e.target.value; savePrefs(); applyThemeAndIndex(); });
@@ -7821,6 +8053,18 @@ if (typeof module !== 'undefined' && module.exports) {
     if (route.puzzle && C.PUZZLES.some(p => p.id === route.puzzle)) loadPuzzle(route.puzzle);
     else startNewHand({ rules: prefs.rules });
     applyLanguage();
+    if (route.room && P2P) {
+      const code = P2P.normalizeRoomCode(route.room);
+      if (code) {
+        playMode = 'p2p';
+        syncModeDialogFromState();
+        const inp = $('joinRoomInput');
+        if (inp) inp.value = code;
+        const dlg = $('modeDialog');
+        if (dlg && !dlg.open) dlg.showModal();
+        showToast(t('roomPrefilled', { code }));
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

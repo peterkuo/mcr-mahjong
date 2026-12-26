@@ -12,7 +12,7 @@
 ## 檔案分工、資料保存、版本與快取機制
 - 核心模組：`mahjong-tiles.js`（144 張 `uid 0..143` 純 SVG）、`mcrmj-core.js`（81 番引擎＋五大原則＋8 分起和不含花牌＋一炮多響 `ronTile: true` 守恆＋8 題殘局）、`mcrmj-ai.js`（Pareto 13 張向聽＋特殊牌型向聽＋預計番型與 ≥8 檢查＋L1–L6 嚴格視野隔離）、`mental-poker.js`（257-bit SRA 加密牌牆）、`p2p-net.js`（WebRTC + `BroadcastChannel`）、`app.js`、`locales.js`（18 語系）、`qr.js`。
 - 本機儲存鍵：`mcr-mahjong:state:v1`（`schemaVersion: 1`，含 `try/catch` 容錯，單人／多人計分分離）。
-- 版本與離線：`version.js`（`v001`）、`sw.js`、`offline.html`（由 `tools/offline.mjs` 產生，排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`）。
+- 版本與離線：`version.js`（`v002`）、`sw.js`、`offline.html`（由 `tools/offline.mjs` 產生，排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - MIT License（© 2026 TaiOne）；所有圖示（`icons/app-180/192/512.png`）與牌面 SVG 皆由本專案純程式生成，零外部素材。
@@ -72,6 +72,11 @@ node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
   - `node tools/state-test.mjs`：`PASS: [mcr-mahjong] 1000 games, 0 errors`（含 `--expose-gc` 50MB 與一般 `node` 120MB 驗證、10% 重複 `reqId`、10% 舊 `seq`、5% `controllerEpoch`、每 5 步序列化與資訊隔離、144/136 雙射與手牌張數守恆、最後花牌與空牌牆防衛檢查）。
   - 回歸全數通過：`offline.mjs`、`verify.mjs`（16/16）、`stability-lint.mjs`（0 error / 0 warn）、`test-differential.mjs`、`test-properties.mjs`、`test-mutation.mjs`（12/12）、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（4 分頁 P2P 隱私與 `file://` 離線單檔皆 0 error）。
   - `[KNOWN_BUGS_CANDIDATE]` [補牌終局斷層] 牌牆最後一張為花牌／補牌導致無可補時未判流局，使玩家少 1 張手牌進入棄牌階段 -> 補牌函式必回傳是否補成，無可補立即匯流 `finishDraw` 並統一清空終局暫存欄位（`lastDrawnUid`/`justDrewFromKong`）。
+- **2026-12-26 `v002` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕**：
+  - **P2P 同步補完與 `#room=` 自動入房**：補上 `init()` 偵測 `#room=XXXX` 自動切至 P2P 並預填 `#joinRoomInput` 開啟房號視窗；補齊 P2P 悔棋遠端請求同意制（`undo_request` / `undo_response` / `undo_declined`）、`action_next_hand` 客端請求下一盤與 `handleRedo` 房主同步；同步更新 `#p2pLobbyBox` 與 `helpCrypto` 文案誠實說明房主託管即時同步與座位遮蔽。
+  - **規則終局與 UI 防呆**：`mcrmj-core.js` 於 `settleWins`／`finishDraw` 補上 `#rWinds`（1/2/4 圈）達 `winds * 4` 盤時標記 `matchComplete: true` 與 `totalHands`，結算彈窗顯示「全莊結束・最終排名」與「開新全莊（歸零）」按鈕；`Solo vs AI` 隱藏 `#seatConfigBox` 避免假可控；`#resetScoreBtn` 改為兩段確認防誤觸（R099）；強化 `.table-felt .act-btn.primary` 暖金視覺焦點；手機端（`≤959px`）拉足 `.mq-btn` / `.act-btn` / `.tab-btn` 至 `44px` 熱區（R100）、隱藏 `#clearSelBtn`（改點牌桌空白處取消選牌）並微放大 `.river-tile`。
+  - **題庫與戰報分享**：於 `#modeDialog` 的 `#modeSegRow` 新增「8 番做牌題庫（8 題）」一級入口；`#resultShareBtn` 支援一鍵複製「和牌番型戰報摘要＋挑戰連結」。
+  - **驗證全數通過（`v002`）**：`offline.mjs`、`verify.mjs`（16/16）、`stability-lint.mjs`（0 error / 0 warn）、`test-differential.mjs`、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）、`test-e2e-edge.mjs`（桌機 1280×800 與手機 390×844 皆 `0px` 溢位、4 分頁 P2P 隱私與離線單檔皆 0 error）、`stability-smoke.mjs`（5/5 gates）。
 - **實機待測**：iOS Safari / Android Chrome 手機實機手感、PWA 安裝、WebRTC 跨網 NAT 穿透、以及未來 Beta 轉正式版 Persona QA。
 
 ## 已知限制與下一步

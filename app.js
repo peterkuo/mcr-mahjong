@@ -79,7 +79,9 @@
   let activeSideTab = 'tracker';
   let aiTimer = null;
   let toastTimer = null;
+  let resetConfirmTimer = null;
   let pendingUndoResolver = null;
+  let pendingUndoDecliner = null;
   let activeTransport = null;
   let p2pRole = 'player';
   let p2pRoomCode = null;
@@ -283,6 +285,7 @@
   function clearTimers() {
     clearAiTimer();
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (resetConfirmTimer) { clearTimeout(resetConfirmTimer); resetConfirmTimer = null; }
   }
 
   function cleanup() {
@@ -294,6 +297,7 @@
     p2pPeers.clear();
     p2pConnectedPeers = 0;
     pendingUndoResolver = null;
+    pendingUndoDecliner = null;
   }
 
   function startNewHand(opts) {
@@ -872,6 +876,31 @@
       $('resultBreakdown').innerHTML = res.winners.map(renderFanBox).join('');
     }
 
+    const mb = $('resultMatchBanner');
+    const nextBtn = $('resultNextBtn');
+    if (mb) {
+      if (res.matchComplete) {
+        const winds = state.rules.winds || 4;
+        const hands = res.totalHands || winds * 4;
+        const ranked = [0, 1, 2, 3]
+          .map(s => ({ seat: s, score: state.scores[s] }))
+          .sort((a, b) => b.score - a.score);
+        mb.hidden = false;
+        mb.innerHTML = '<strong>' + t('matchCompleteTitle', { winds, hands }) + '</strong>' +
+          '<div class="result-match-ranks">' +
+          ranked.map((r, i) => '<span>' + t('rankEntry', {
+            rank: i + 1,
+            name: seatDisplayName(r.seat),
+            score: (r.score >= 0 ? '+' : '') + r.score
+          }) + '</span>').join('') +
+          '</div>';
+      } else {
+        mb.hidden = true;
+        mb.innerHTML = '';
+      }
+    }
+    if (nextBtn) nextBtn.textContent = res.matchComplete ? t('newMatch') : t('nextHand');
+
     const rc = $('resultCrypto');
     if (currentRoundProof) {
       const check = MP.verifyProofBundle(currentRoundProof);
@@ -1012,23 +1041,50 @@
     });
   }
 
+  function applyLocalUndoAndSync() {
+    const prev = C.undoState(state);
+    if (!prev) return false;
+    clearAiTimer();
+    state = prev;
+    selectedTileUid = null;
+    hintedTileUid = null;
+    syncAllP2PPeers();
+    renderAll();
+    scheduleAiIfNeeded();
+    return true;
+  }
+
   function handleUndo() {
-    if (!state || !state.undoStack.length) { showToast(t('undoEmpty')); return; }
+    if (!state || !state.undoStack || !state.undoStack.length) { showToast(t('undoEmpty')); return; }
+    if (playMode === 'p2p' && activeTransport) {
+      if (isP2PGuest()) {
+        if (p2pRole === 'spectator') return;
+        activeTransport.sendTo(activeTransport.hostPeerId, {
+          type: 'undo_request',
+          seat: p2pSeat,
+          reqId: nextReqId()
+        });
+        showToast(t('undoReqSent'));
+        return;
+      }
+      const humanPeers = [...p2pPeers.entries()].filter(([, info]) => info.role === 'player');
+      if (humanPeers.length > 0) {
+        for (const [peerId] of humanPeers) {
+          activeTransport.sendTo(peerId, { type: 'undo_request', seat: p2pSeat, reqId: nextReqId() });
+        }
+        showToast(t('undoReqSent'));
+        return;
+      }
+      if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
+      return;
+    }
     if (playMode !== 'solo') {
       const dlg = $('undoReqDialog');
       $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(viewingSeat) });
       pendingUndoResolver = () => {
-        const prev = C.undoState(state);
-        if (prev) {
-          clearAiTimer();
-          state = prev;
-          selectedTileUid = null;
-          showToast(t('undoAccepted'));
-          syncAllP2PPeers();
-          renderAll();
-          scheduleAiIfNeeded();
-        }
+        if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
       };
+      pendingUndoDecliner = () => showToast(t('undoDeclined'));
       dlg.showModal();
       return;
     }
@@ -1037,9 +1093,17 @@
   }
 
   function handleRedo() {
-    if (!state || !state.redoStack.length) { showToast(t('redoEmpty')); return; }
+    if (isP2PGuest()) return;
+    if (!state || !state.redoStack || !state.redoStack.length) { showToast(t('redoEmpty')); return; }
     const next = C.redoState(state);
-    if (next) { clearAiTimer(); state = next; selectedTileUid = null; renderAll(); }
+    if (next) {
+      clearAiTimer();
+      state = next;
+      selectedTileUid = null;
+      syncAllP2PPeers();
+      renderAll();
+      scheduleAiIfNeeded();
+    }
   }
 
   function toggleEval() {
@@ -1063,10 +1127,37 @@
     return `${base}?lang=${encodeURIComponent(lang)}#${params.join('&')}`;
   }
 
-  function openShareDialog() {
+  function buildResultSummaryText(url) {
+    if (!state || state.phase !== 'ended' || !state.result) return '';
+    const res = state.result;
+    const lang = getActiveLang();
+    const useCn = lang === 'zh-TW' || lang === 'zh-CN' || lang === 'ja';
+    if (res.type === 'draw') {
+      const hand = windLabel(state.roundWind) + state.handNumber;
+      return t('shareSummaryDraw', { hand, url });
+    }
+    const w = res.winners[0];
+    if (!w) return '';
+    const fanNames = w.items.slice(0, 4).map(it => {
+      const entry = C.FAN_TABLE.find(f => f.id === it.key);
+      return useCn && entry ? entry.cn : t('fan_' + it.key);
+    }).join(' + ');
+    return t('shareSummaryWin', { fans: fanNames || t('fanSimple', { n: w.totalFan }), pts: w.totalFan, url });
+  }
+
+  function openShareDialog(fromResult) {
     const url = buildShareUrl();
     $('shareUrlInput').value = url;
     $('shareDesc').textContent = t('shareDesc');
+    const summaryText = buildResultSummaryText(url);
+    const hasSummary = Boolean(summaryText && (fromResult === true || (state && state.phase === 'ended')));
+    const sumBox = $('shareSummaryBox');
+    const sumBtn = $('shareCopySummaryBtn');
+    if (sumBox) {
+      sumBox.hidden = !hasSummary;
+      sumBox.value = hasSummary ? summaryText : '';
+    }
+    if (sumBtn) sumBtn.hidden = !hasSummary;
     const qrBox = $('shareQrBox');
     try { qrBox.innerHTML = QrEncode(url, 'L').toSvg({ pixelSize: 180, margin: 2 }); }
     catch { qrBox.textContent = url; }
@@ -1114,6 +1205,7 @@
     const preset = C.detectPreset(r);
     document.querySelectorAll('#presetSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
     $('p2pLobbyBox').hidden = playMode !== 'p2p';
+    $('seatConfigBox').hidden = playMode === 'solo';
     renderSeatConfigBox();
   }
 
@@ -1267,6 +1359,51 @@
       renderAll();
       return;
     }
+    if (msg.type === 'undo_declined') {
+      showToast(t('undoDeclined'));
+      return;
+    }
+    if (msg.type === 'undo_request' && typeof msg.seat === 'number') {
+      if (isP2PGuest()) {
+        if (p2pRole === 'spectator') return;
+        const dlg = $('undoReqDialog');
+        $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(msg.seat) });
+        pendingUndoResolver = () => {
+          activeTransport.sendTo(activeTransport.hostPeerId, { type: 'undo_response', accepted: true, fromSeat: p2pSeat });
+        };
+        pendingUndoDecliner = () => {
+          activeTransport.sendTo(activeTransport.hostPeerId, { type: 'undo_response', accepted: false, fromSeat: p2pSeat });
+        };
+        dlg.showModal();
+        return;
+      }
+      if (activeTransport && activeTransport.isHost && fromPeer && state) {
+        const info = p2pPeers.get(fromPeer);
+        if (!info || info.role !== 'player' || info.seat !== msg.seat) return;
+        const dlg = $('undoReqDialog');
+        $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(msg.seat) });
+        pendingUndoResolver = () => {
+          if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
+        };
+        pendingUndoDecliner = () => {
+          activeTransport.sendTo(fromPeer, { type: 'undo_declined' });
+          showToast(t('undoDeclined'));
+        };
+        dlg.showModal();
+        return;
+      }
+      return;
+    }
+    if (msg.type === 'undo_response' && activeTransport && activeTransport.isHost && fromPeer && state) {
+      const info = p2pPeers.get(fromPeer);
+      if (!info || info.role !== 'player') return;
+      if (msg.accepted) {
+        if (applyLocalUndoAndSync()) showToast(t('undoAccepted'));
+      } else {
+        showToast(t('undoDeclined'));
+      }
+      return;
+    }
     if (!activeTransport || !activeTransport.isHost || !fromPeer || !state) return;
     const info = p2pPeers.get(fromPeer);
     if (!info || info.role !== 'player' || info.seat !== msg.seat) return;
@@ -1281,6 +1418,26 @@
     }
     if (msg.type === 'action_self' && msg.action) {
       try { C.applySelfAction(state, msg.seat, msg.action, actionOpts); afterStateChange(); } catch { /* ignore */ }
+      return;
+    }
+    if (msg.type === 'action_next_hand' && state.phase === 'ended') {
+      advanceNextHand();
+    }
+  }
+
+  function advanceNextHand() {
+    const r = state?.result || {};
+    if (r.matchComplete) {
+      startNewHand({ rules: prefs.rules, dealerSeat: 0, roundWind: 0, handNumber: 1, keepScores: false, useCrypto: playMode === 'p2p' });
+    } else {
+      startNewHand({
+        rules: prefs.rules,
+        dealerSeat: r.nextDealerSeat != null ? r.nextDealerSeat : 0,
+        roundWind: r.nextRoundWind || 0,
+        handNumber: r.nextHandNumber || 1,
+        keepScores: true,
+        useCrypto: playMode === 'p2p'
+      });
     }
   }
 
@@ -1293,8 +1450,8 @@
       savePrefs();
       renderAll();
     });
-    $('shareBtn').addEventListener('click', openShareDialog);
-    $('resultShareBtn').addEventListener('click', openShareDialog);
+    $('shareBtn').addEventListener('click', () => openShareDialog(false));
+    $('resultShareBtn').addEventListener('click', () => openShareDialog(true));
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
     $('tileIndexToggle').addEventListener('click', () => {
@@ -1353,6 +1510,13 @@
       if (pz) showToast(t('puzzleHintMsg', { tiles: pz.bestDiscards.join(' / ') }));
     });
     $('clearSelBtn').addEventListener('click', () => { selectedTileUid = null; hintedTileUid = null; renderTable(); });
+    document.querySelector('.center-arena')?.addEventListener('click', e => {
+      if (selectedTileUid !== null && !e.target.closest('button')) {
+        selectedTileUid = null;
+        hintedTileUid = null;
+        renderTable();
+      }
+    });
 
     $('undoBtn').addEventListener('click', handleUndo);
     $('redoBtn').addEventListener('click', handleRedo);
@@ -1363,14 +1527,13 @@
     $('newRoundBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
     $('mNewBtn').addEventListener('click', () => startNewHand({ rules: prefs.rules }));
     $('resultNextBtn').addEventListener('click', () => {
-      const r = state.result || {};
-      startNewHand({
-        rules: prefs.rules,
-        dealerSeat: r.nextDealerSeat != null ? r.nextDealerSeat : 0,
-        roundWind: r.nextRoundWind || 0,
-        handNumber: r.nextHandNumber || 1,
-        keepScores: true
-      });
+      if (isP2PGuest()) {
+        if (p2pRole !== 'spectator') {
+          activeTransport.sendTo(activeTransport.hostPeerId, { type: 'action_next_hand', seat: p2pSeat });
+        }
+        return;
+      }
+      advanceNextHand();
     });
     $('resultReplayBtn').addEventListener('click', () => {
       $('roundResult').hidden = true;
@@ -1384,8 +1547,14 @@
     document.querySelectorAll('#modeSegRow .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const m = btn.dataset.mode;
+        if (m === 'puzzle') {
+          $('modeDialog').close();
+          openPuzzleDialog();
+          return;
+        }
         document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
         $('p2pLobbyBox').hidden = m !== 'p2p';
+        $('seatConfigBox').hidden = m === 'solo';
       });
     });
 
@@ -1429,6 +1598,20 @@
     });
 
     $('resetScoreBtn').addEventListener('click', () => {
+      const btn = $('resetScoreBtn');
+      if (!btn.classList.contains('confirming')) {
+        btn.classList.add('confirming');
+        btn.textContent = t('confirmReset');
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          btn.classList.remove('confirming');
+          btn.textContent = t('resetScores');
+        }, 3000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      btn.classList.remove('confirming');
+      btn.textContent = t('resetScores');
       if (playMode === 'solo') prefs.scoresSolo = [0, 0, 0, 0];
       else prefs.scoresMulti = [0, 0, 0, 0];
       if (state) state.scores = [0, 0, 0, 0];
@@ -1464,6 +1647,11 @@
 
     $('puzzleBtn').addEventListener('click', openPuzzleDialog);
 
+    $('shareCopySummaryBtn')?.addEventListener('click', async () => {
+      const txt = $('shareSummaryBox')?.value || $('shareUrlInput').value;
+      try { await navigator.clipboard.writeText(txt); showToast(t('copied')); }
+      catch { $('shareSummaryBox')?.select(); }
+    });
     $('shareCopyLinkBtn').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('shareUrlInput').value); showToast(t('copied')); }
       catch { $('shareUrlInput').select(); }
@@ -1473,17 +1661,22 @@
       catch { showToast(t('ioError')); }
     });
     $('shareNativeBtn').addEventListener('click', async () => {
-      try { if (navigator.share) await navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }); }
+      const sum = $('shareSummaryBox') && !$('shareSummaryBox').hidden ? $('shareSummaryBox').value : '';
+      try { if (navigator.share) await navigator.share({ title: t('appTitle'), text: sum || undefined, url: $('shareUrlInput').value }); }
       catch { /* cancelled */ }
     });
 
     $('curtainRevealBtn').addEventListener('click', () => { hidePassCurtain(); renderAll(); });
     $('undoAcceptBtn').addEventListener('click', () => {
       $('undoReqDialog').close();
+      pendingUndoDecliner = null;
       if (pendingUndoResolver) { pendingUndoResolver(); pendingUndoResolver = null; }
     });
     $('undoDeclineBtn').addEventListener('click', () => {
-      $('undoReqDialog').close(); pendingUndoResolver = null; showToast(t('undoDeclined'));
+      $('undoReqDialog').close();
+      pendingUndoResolver = null;
+      if (pendingUndoDecliner) { pendingUndoDecliner(); pendingUndoDecliner = null; }
+      else showToast(t('undoDeclined'));
     });
 
     $('helpFeltSelect').addEventListener('change', e => { prefs.felt = e.target.value; savePrefs(); applyThemeAndIndex(); });
@@ -1568,6 +1761,18 @@
     if (route.puzzle && C.PUZZLES.some(p => p.id === route.puzzle)) loadPuzzle(route.puzzle);
     else startNewHand({ rules: prefs.rules });
     applyLanguage();
+    if (route.room && P2P) {
+      const code = P2P.normalizeRoomCode(route.room);
+      if (code) {
+        playMode = 'p2p';
+        syncModeDialogFromState();
+        const inp = $('joinRoomInput');
+        if (inp) inp.value = code;
+        const dlg = $('modeDialog');
+        if (dlg && !dlg.open) dlg.showModal();
+        showToast(t('roomPrefilled', { code }));
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

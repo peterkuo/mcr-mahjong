@@ -1579,6 +1579,8 @@
     state.justDrewFromKong = false;
     const nextDealer = (state.dealerSeat + 1) % 4;
     const nextRoundWind = nextDealer === 0 ? (state.roundWind + 1) % 4 : state.roundWind;
+    const totalHands = (state.rules.winds || 4) * 4;
+    const matchComplete = state.handNumber >= totalHands;
     state.log.push({ type: 'draw_game' });
     state.result = {
       type: 'draw',
@@ -1587,7 +1589,9 @@
       deltas: [0, 0, 0, 0],
       nextDealerSeat: nextDealer,
       nextRoundWind,
-      nextHandNumber: state.handNumber + 1
+      nextHandNumber: state.handNumber + 1,
+      matchComplete,
+      totalHands
     };
     return state;
   }
@@ -1708,6 +1712,8 @@
     // Standard MCR rotates dealer every hand (East->South->West->North across 4 winds)
     const nextDealer = (state.dealerSeat + 1) % 4;
     const nextRoundWind = nextDealer === 0 ? (state.roundWind + 1) % 4 : state.roundWind;
+    const totalHands = (state.rules.winds || 4) * 4;
+    const matchComplete = state.handNumber >= totalHands;
     state.phase = 'ended';
     state.turnPhase = 'ended';
     state.lastDrawnUid = null;
@@ -1722,7 +1728,9 @@
       deltas: totalDeltas,
       nextDealerSeat: nextDealer,
       nextRoundWind,
-      nextHandNumber: state.handNumber + 1
+      nextHandNumber: state.handNumber + 1,
+      matchComplete,
+      totalHands
     };
     return state;
   }
