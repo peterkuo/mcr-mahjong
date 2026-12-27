@@ -83,6 +83,9 @@ node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
   - **消滅偽按鈕與結算彈窗 `×` 關閉鍵**：將 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button>`（同步更新 `aria-pressed` 與 `disabled`），點擊確實切換評估開關；於 `#roundResult` `.result-card` 右上角新增低調 `×` 關閉鈕（`#resultCloseBtn`，支援 RTL `inset-inline-end` 與 `Escape`），新增 `resultDismissed` 旗標確保關閉後不因重繪重彈，方便檢視殘餘牌面再決定下一步；`.tile-preview-strip` 與 `.risk-dot` 加 `pointer-events: none`。
   - **E2E 斷言補強與除錯**：修復 `tools/test-e2e-edge.mjs` `finally { process.exit(...) }` 吞掉例外之問題，並新增桌機頂部對齊與右欄收納、手牌放大（`>=50px`）、門風標籤一致、`#evalStatusTag` 真按鈕切換與 `#resultCloseBtn` 關閉持久性斷言。
   - **驗證全數通過**：`offline.mjs`、`verify.mjs`（16/16）、`stability-lint.mjs`（0 error / 0 warn）、`test-e2e-edge.mjs`（`desktop=0px`、`mobile=0px`、`de/ar=0px`、`p2p-4tab-privacy=OK`、`offline-file=OK`、`errors=0`）。
+- **2026-12-27 Wave 2 規範對齊（`v006`）**：
+  - 對齊 `MAHJONG-GAME-SPEC.md` 與 `taiwan-mahjong` `v006` 母版金絲雀（未更動 `mcrmj-core.js` / `mcrmj-ai.js`）：新增 `R163` 綠氈校準護眼主題（6 色票＋自訂 `<input type="color">`，相對亮度自動推導對比度 ≥ 7:1，18 語系完整，持久化至 `mcr-mahjong:state:v1`；深色模式下 34 張記牌矩陣、評估表、`.fan-badge.*`、`.result-match-banner`、`.status-pill.on`、`.result-crypto` 與 `.app-toast` 全面 token 化）；`#p2pLobbyBox` 補「連線大廳」標題與 `#p2pInviteBtn` 一鍵邀請 / QR 按鈕，移除 `#modeDialog` 重複外觀區塊（R141），將 `<select id="language">` 移入「？」外觀偏好消除 `header-language-select` 警告；補齊 R105 `@media screen`、`#appToast` 頂部安全區、`.room-input` 防縮水、升版 `v006` 重建 `offline.html` 並於 `test-e2e-edge.mjs` 補 CDP `setDownloadBehavior: deny`（R115）與連線大廳／R163 斷言。
+  - **驗證結果（`v006`）**：`stability-lint`（0 error / 0 warn）、`verify.mjs`（16/16）、`test-differential.mjs`（81/81, 200 hands zero-sum）、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）、`state-test.mjs`（1000 games / 0 errors）、`stability-smoke`（8/8 gates）、`test-e2e-edge.mjs`（0px / errors=0）全數 PASS。
 - **實機待測**：iOS Safari / Android Chrome 手機實機手感、PWA 安裝、WebRTC 跨網 NAT 穿透、以及未來 Beta 轉正式版 Persona QA。
 
 ## 已知限制與下一步
