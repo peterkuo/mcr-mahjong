@@ -132,7 +132,7 @@
     minFan: 8,         // 8 (標準競技) | 4 (新手友善) | 0 (練習)
     winds: 4,          // 4 (四圈16盤) | 2 (兩圈8盤) | 1 (單圈4盤)
     multiRon: false,   // false (截胡) | true (一炮多響)
-    basePts: 8,        // 8 (標準國標底分) | 4 | 16
+    basePts: 8,        // 標準國標底分為 8
     withFlowers: true  // 144 tiles standard MCR
   };
 
@@ -143,12 +143,19 @@
     mcrPractice0: Object.assign({}, DEFAULT_RULES, { minFan: 0, winds: 1, multiRon: true })
   };
 
+  function validTablePoint(key, value) {
+    if (!Number.isSafeInteger(value)) return false;
+    if (key === 'basePts') return value >= 1 && value <= 99999;
+    return false;
+  }
+
   function normalizeRules(r) {
     const o = Object.assign({}, DEFAULT_RULES, r || {});
     o.minFan = [0, 4, 8].includes(Number(o.minFan)) ? Number(o.minFan) : 8;
     o.winds = [1, 2, 4].includes(Number(o.winds)) ? Number(o.winds) : 4;
     o.multiRon = Boolean(o.multiRon);
-    o.basePts = [4, 8, 16].includes(Number(o.basePts)) ? Number(o.basePts) : 8;
+    if (typeof o.basePts === 'string' && /^[0-9]+$/.test(o.basePts)) o.basePts = Number(o.basePts);
+    o.basePts = validTablePoint('basePts', o.basePts) ? o.basePts : DEFAULT_RULES.basePts;
     o.withFlowers = o.withFlowers !== undefined ? Boolean(o.withFlowers) : true;
     return o;
   }
@@ -1466,6 +1473,36 @@
     }
   }
 
+  // Relative to East, seat order is counter-clockwise. The wall runs clockwise.
+  function wallOpening(dice, size, dealerSeat) {
+    if (!Array.isArray(dice) || dice.length !== 4 ||
+        !dice.every(n => Number.isInteger(n) && n >= 1 && n <= 6)) throw new RangeError('Invalid dice');
+    const total = dice.reduce((a, b) => a + b, 0);
+    const side = (dice[0] + dice[1] - 1) % 4;
+    const skip = total;
+    const stacks = size === 108 ? [14, 13, 14, 13] : Array(4).fill(size / 8);
+    let offset = 0;
+    for (let w = 0; w !== side; w = (w + 3) % 4) offset += stacks[w];
+    let first = side;
+    let index = skip;
+    while (index >= stacks[first]) {
+      index -= stacks[first];
+      first = (first + 3) % 4;
+    }
+    return {
+      dice: dice.slice(), side: (dealerSeat + side) % 4, skip,
+      firstSeat: (dealerSeat + first) % 4, firstStack: index + 1,
+      offset: ((offset + skip) * 2) % size
+    };
+  }
+
+  function cutWall(wall, opening) {
+    if (!opening) return wall;
+    return wall.slice(opening.offset).concat(wall.slice(0, opening.offset));
+  }
+
+
+
   function createNewHand(opts) {
     const o = opts || {};
     const rules = normalizeRules(o.rules);
@@ -1474,12 +1511,16 @@
     const handNumber = o.handNumber || 1;
     const seed = o.seed != null ? o.seed : Math.floor(Math.random() * 0xffffffff);
     const rng = createRng(seed);
-    const wall = o.wall ? o.wall.slice() : shuffleArray(T.buildDeckUids(rules.withFlowers), rng);
+    const uncut = o.wall ? o.wall.slice() : shuffleArray(T.buildDeckUids(rules.withFlowers), rng);
+    const opening = o.dice ? wallOpening(o.dice, uncut.length, dealerSeat) : null;
+    const wall = cutWall(uncut, opening);
     const players = [0, 1, 2, 3].map(makeInitialPlayer);
 
     const state = {
       rules,
       seed,
+      opening,
+      initialDealerSeat: o.initialDealerSeat ?? 0,
       roundWind,
       dealerSeat,
       handNumber,
@@ -1509,11 +1550,14 @@
       redoStack: []
     };
 
-    for (let i = 0; i < 13; i++) {
+    // Older fixtures use the original one-at-a-time order. Live tables take two stacks at a time.
+    for (let taken = 0; taken < 13;) {
+      const packet = opening ? Math.min(4, 13 - taken) : 1;
       for (let off = 0; off < 4; off++) {
-        const s = (dealerSeat + off) % 4;
-        players[s].hand.push(state.wall[state.wallStart++]);
+        const seat = (dealerSeat + off) % 4;
+        for (let j = 0; j < packet; j++) players[seat].hand.push(state.wall[state.wallStart++]);
       }
+      taken += packet;
     }
     const extra = state.wall[state.wallStart++];
     players[dealerSeat].hand.push(extra);
@@ -1578,7 +1622,7 @@
     state.claimDeclarations = {};
     state.justDrewFromKong = false;
     const nextDealer = (state.dealerSeat + 1) % 4;
-    const nextRoundWind = nextDealer === 0 ? (state.roundWind + 1) % 4 : state.roundWind;
+    const nextRoundWind = nextDealer === (state.initialDealerSeat ?? 0) ? (state.roundWind + 1) % 4 : state.roundWind;
     const totalHands = (state.rules.winds || 4) * 4;
     const matchComplete = state.handNumber >= totalHands;
     state.log.push({ type: 'draw_game' });
@@ -1711,7 +1755,7 @@
 
     // Standard MCR rotates dealer every hand (East->South->West->North across 4 winds)
     const nextDealer = (state.dealerSeat + 1) % 4;
-    const nextRoundWind = nextDealer === 0 ? (state.roundWind + 1) % 4 : state.roundWind;
+    const nextRoundWind = nextDealer === (state.initialDealerSeat ?? 0) ? (state.roundWind + 1) % 4 : state.roundWind;
     const totalHands = (state.rules.winds || 4) * 4;
     const matchComplete = state.handNumber >= totalHands;
     state.phase = 'ended';
@@ -1975,6 +2019,8 @@
     const payload = {
       rules: state.rules,
       seed: state.seed,
+      opening: state.opening || null,
+      initialDealerSeat: state.initialDealerSeat ?? 0,
       roundWind: state.roundWind,
       dealerSeat: state.dealerSeat,
       handNumber: state.handNumber,
@@ -2188,6 +2234,8 @@
     DEFAULT_RULES,
     RULE_PRESETS,
     PUZZLES,
+    wallOpening,
+    validTablePoint,
     normalizeRules,
     detectPreset,
     encodeRules,

@@ -90,3 +90,7 @@ node tools/smoke.mjs --url https://peterkuo.github.io/mcr-mahjong/
 
 ## 已知限制與下一步
 - 下一步：視 `gh-throttle` 與 GitHub API 狀態建庫推送並啟用 GitHub Pages，同步公開清單與進行線上 `smoke.mjs` 驗證。
+
+## v007 回歸檢查
+
+國標麻將支援自訂底分並分列放銃、自摸支付。保留標準 8 番門檻及原有練習玩法，風局依莊位顯示。開房與牌譜保留本桌分值。新增連線抽位定莊、擲骰切牆、按墩發牌及牌譜紀錄。
