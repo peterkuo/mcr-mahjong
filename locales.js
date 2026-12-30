@@ -150,6 +150,7 @@ const messages = {
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
+    "ioConcealedKong": "A kong is concealed. You can export the record after this hand ends.",
     "ioLoaded": "Record loaded.",
     "ioError": "Invalid record text.",
     "copyLink": "Copy Link",
@@ -475,6 +476,7 @@ const messages = {
     "copy": "複製",
     "downloadTxt": "下載 .txt",
     "loadRecord": "載入貼上牌譜",
+    "ioConcealedKong": "本手有暗槓，結束驗牌後才能匯出牌譜。",
     "ioLoaded": "已還原牌譜。",
     "ioError": "牌譜格式無效。",
     "copyLink": "複製連結",
@@ -975,3 +977,78 @@ if (messages["id"]) Object.assign(messages["id"], {"paceLabel":"Tempo permainan"
 if (messages["vi"]) Object.assign(messages["vi"], {"paceLabel":"Nhịp đánh bài","paceNormal":"Chuẩn (~1s)","paceSlow":"Chậm (~1.5s)","paceFast":"Nhanh","actAnkan":"Càng kín","actKakan":"Càng thêm","actFlower":"Hoa"});
 
 if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหวะการเล่น","paceNormal":"ปกติ (~1วิ)","paceSlow":"ช้า (~1.5วิ)","paceFast":"เร็ว","actAnkan":"กังปิด","actKakan":"กังเพิ่ม","actFlower":"ไพ่ดอกไม้"});
+
+for (const [code, labels] of Object.entries({
+  "en": {"copyFailed":"Copy failed","pointDealer":"Dealer"},
+  "zh-TW": {"copyFailed":"複製失敗","pointDealer":"莊家"},
+  "zh-CN": {"copyFailed":"复制失败","pointDealer":"庄家"},
+  "ja": {"copyFailed":"コピーできませんでした","pointDealer":"親"},
+  "ko": {"copyFailed":"복사 실패","pointDealer":"친"},
+  "es": {"copyFailed":"No se pudo copiar","pointDealer":"Repartidor"},
+  "pt": {"copyFailed":"Falha ao copiar","pointDealer":"Distribuidor"},
+  "fr": {"copyFailed":"Échec de la copie","pointDealer":"Donneur"},
+  "de": {"copyFailed":"Kopieren fehlgeschlagen","pointDealer":"Geber"},
+  "it": {"copyFailed":"Copia non riuscita","pointDealer":"Mazziere"},
+  "ru": {"copyFailed":"Не удалось скопировать","pointDealer":"Сдающий"},
+  "tr": {"copyFailed":"Kopyalama başarısız","pointDealer":"Dağıtıcı"},
+  "ar": {"copyFailed":"تعذّر النسخ","pointDealer":"الموزّع"},
+  "hi": {"copyFailed":"कॉपी नहीं हुआ","pointDealer":"डीलर"},
+  "bn": {"copyFailed":"কপি করা যায়নি","pointDealer":"ডিলার"},
+  "id": {"copyFailed":"Gagal menyalin","pointDealer":"Pembagi"},
+  "vi": {"copyFailed":"Không thể sao chép","pointDealer":"Người chia bài"},
+  "th": {"copyFailed":"คัดลอกไม่สำเร็จ","pointDealer":"เจ้ามือ"}
+})) {
+  if (messages[code]) Object.assign(messages[code], labels);
+}
+
+// Public wall-opening sequence.
+for (const [code, labels] of Object.entries({
+  "en": ["Roll dice","Skip","Dealing","Seat wind"],
+  "zh-TW": ["擲骰子","跳過動畫","發牌中","門風"],
+  "zh-CN": ["掷骰子","跳过动画","发牌中","门风"],
+  "ja": ["サイコロを振る","スキップ","配牌中","自風"],
+  "ko": ["주사위 굴리기","건너뛰기","배패 중","자풍"],
+  "es": ["Tirar dados","Omitir","Repartiendo","Viento propio"],
+  "pt": ["Lançar dados","Pular","Distribuindo","Vento pessoal"],
+  "fr": ["Lancer les dés","Passer","Distribution","Vent du siège"],
+  "de": ["Würfeln","Überspringen","Austeilen","Sitzwind"],
+  "it": ["Lancia i dadi","Salta","Distribuzione","Vento di posto"],
+  "ru": ["Бросить кубики","Пропустить","Раздача","Свой ветер"],
+  "tr": ["Zar at","Atla","Dağıtılıyor","Koltuk rüzgârı"],
+  "ar": ["رمِ النرد","تخطّ","توزيع","ريح المقعد"],
+  "hi": ["पासे फेंकें","छोड़ें","बाँटना","सीट की हवा"],
+  "bn": ["পাশা ফেলুন","এড়িয়ে যান","বণ্টন","আসনের বাতাস"],
+  "id": ["Lempar dadu","Lewati","Membagikan","Angin kursi"],
+  "vi": ["Gieo xúc xắc","Bỏ qua","Chia bài","Gió nhà"],
+  "th": ["ทอยลูกเต๋า","ข้าม","แจกไพ่","ลมประจำที่"]
+})) {
+  const d = messages[code];
+  [d.rollDice, d.skipRoll, d.dealTiles, d.ownWindLabel] = labels;
+}
+
+// Compact labels for the always-visible table guide.
+for (const [code, labels] of Object.entries({
+  'zh-TW': ['圈風','門風','開門','湊成刻子或槓','剩 {n} 張','自己|右家|對家|左家','下方|右方|上方|左方'],
+  'zh-CN': ['圈风','门风','开门','凑成刻子或杠','剩 {n} 张','自己|右家|对家|左家','下方|右方|上方|左方'],
+  en: ['Round','Seat','Break','Triplet or kong','Wall {n}'],
+  ja: ['場風','自風','開門','刻子か槓子','残り{n}枚'],
+  ko: ['장풍','자풍','개문','커쯔 또는 깡','남은 패 {n}'],
+  es: ['Ronda','Sitio','Corte','Trío o kong','Muro {n}'],
+  pt: ['Rodada','Lugar','Corte','Trinca ou kong','Muro {n}'],
+  fr: ['Tour','Siège','Brèche','Brelan ou kong','Mur {n}'],
+  de: ['Runde','Platz','Schnitt','Drilling oder Kong','Mauer {n}'],
+  it: ['Giro','Posto','Taglio','Tris o kong','Muro {n}'],
+  ru: ['Круг','Место','Разрыв','Понг или конг','Стена {n}'],
+  tr: ['Tur','Yer','Kesim','Üçlü veya kong','Duvar {n}'],
+  ar: ['الجولة','المقعد','الفتح','ثلاثية أو كونغ','الجدار {n}'],
+  hi: ['दौर','सीट','कट','तिकड़ी या कॉन्ग','दीवार {n}'],
+  bn: ['পর্ব','আসন','কাট','তিনটি বা কং','দেয়াল {n}'],
+  id: ['Ronde','Kursi','Potong','Tiga atau kong','Tembok {n}'],
+  vi: ['Vòng','Ghế','Mở','Bộ ba hoặc kong','Còn {n}'],
+  th: ['รอบ','ที่นั่ง','เปิด','ตองหรือกัง','เหลือ {n}']
+})) {
+  const d = messages[code];
+  [d.guideRound, d.guideSeat, d.guideBreak, d.windSet, d.guideWall] = labels;
+  d.guideSides = labels[5] || '↓|→|↑|←';
+  d.guidePositions = labels[6] || d.guideSides;
+}

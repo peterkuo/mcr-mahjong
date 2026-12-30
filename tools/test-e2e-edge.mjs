@@ -94,7 +94,18 @@ async function getJSON(u) {
 
 // Check the actual random start before loading a player-dealer record for discard and layout tests.
 async function checkOpening(client) {
+  if (process.env.MJ_SHOTS) {
+    const { writeFile } = await import('node:fs/promises');
+    const shot = await client.send('Page.captureScreenshot', {format:'png'});
+    const width = await client.eval('innerWidth');
+    await writeFile(join(process.env.MJ_SHOTS,'mcr-'+width+'.png'), Buffer.from(shot.data,'base64'));
+  }
   for (let i = 0; i < 80; i++) {
+    await client.eval(`(() => {
+      const btn = document.getElementById('throwButton');
+      if (btn?.getClientRects().length) btn.click();
+      if (!document.getElementById('fatalOverlay').hidden) throw Error(document.getElementById('fatalMsg')?.textContent || 'Startup error');
+    })()`);
     if (await client.eval(`Boolean(window.McrmjApp?.getState().phase && document.querySelector('#playerHand .tile-btn'))`)) break;
     await wait(100);
   }
@@ -110,6 +121,87 @@ async function checkOpening(client) {
 
 async function loadDealerRecord(client) {
   await checkOpening(client);
+  // Deliberately use a nonzero first dealer and a wall break away from East.
+  const prevLang = await client.eval("document.getElementById('language').value");
+  const setLang = lang => client.eval(`(() => { const sel=document.getElementById('language'); sel.value='${lang}'; sel.dispatchEvent(new Event('change')); })()`);
+  await setLang('zh-TW');
+  for (let i = 0; i < 2; i++) {
+    const options = { roundWind: i ? 0 : 1, handNumber: 12, streak: 2 };
+    const g = await client.eval(`(() => {
+      const core = window.McrmjCore;
+      const hand = core.createNewHand({seed:251, dealerSeat:0, initialDealerSeat:2, dice:[3,3,5,5], ...${JSON.stringify(options)}});
+      const el = id => document.getElementById(id);
+      el('ioTextarea').value = core.exportRecordText(hand);
+      el('ioImportBtn').click();
+      const guide = el('windGuide');
+      guide.click();
+      const terms = el('pointTerms').textContent;
+      el('pointAccept').click();
+      return { width:innerWidth, visible:!!guide.offsetWidth, overflow:guide.scrollWidth-guide.clientWidth,
+        round:el('guideRound').textContent, side:guide.querySelector('.guide-break').textContent,
+        dice:el('openingInfo').textContent, terms,
+        bonus:Array.from(guide.querySelectorAll('.wind-bonus'), b=>b.textContent) };
+    })()`);
+    assert.ok(g.visible && g.overflow <= 0, JSON.stringify(g));
+    assert.equal(g.side,'→右家開門');
+    assert.equal(g.round, i ? '東風三局' : '南風三局');
+    assert.deepEqual(g.bonus, i ? ['東圈風＋門風+4分'] : ['南圈風+2分', '東門風+2分']);
+    assert.match(g.terms,/花牌不計入/);
+    assert.match(g.dice,/6\+10點/);
+    if (process.env.MJ_SHOTS) {
+      const { writeFile } = await import('node:fs/promises');
+      const { data } = await client.send('Page.captureScreenshot', { format: 'png' });
+      await writeFile(join(process.env.MJ_SHOTS, 'mcr-guide-' + g.width + '-' + i + '.png'), Buffer.from(data,'base64'));
+    }
+  }
+  await setLang(prevLang);
+  // Import a live concealed kong, then check the same hand at final inspection.
+  const kongCheck = await client.eval(`(() => {
+    const core = window.McrmjCore, ai = window.McrmjAI;
+    const el = id=>document.getElementById(id);
+    const hand = core.createNewHand({ seed: 93, dealerSeat: 0 });
+    const p = hand.players[1];
+    const tile = 8;
+    p.hand.splice(0,3);
+    p.melds.push({kind:'ankan',tile,uids:[32,33,34,35],fromSeat:1});
+    hand.log.push({type:'ankan',seat:1,tileType:tile});
+    // Both an open kong and a promoted pong are stored as kind 'kong'.
+    hand.players[2].melds.push({kind:'kong',tile:7,uids:[28,29,30,31],fromSeat:0,calledUid:31});
+    hand.players[3].melds.push({kind:'kong',tile:6,uids:[24,25,26,27],fromSeat:1,calledUid:26});
+    hand.log.push({type:'kong',seat:2,tileType:7},{type:'kakan',seat:3,tileType:6});
+    const load = () => {
+      el('ioTextarea').value = core.exportRecordText(hand);
+      el('ioImportBtn').click();
+    };
+    load();
+    const backs = el('seat1Melds').querySelectorAll('svg.mj-back').length;
+    const exposed = el('seat1Melds').querySelectorAll('[data-meld-type],svg[aria-label]').length;
+    const liveLog = el('moveLog').textContent;
+    const open = el('seat2Melds').querySelectorAll('svg[aria-label="八萬"]').length;
+    const added = el('seat3Melds').querySelectorAll('svg[aria-label="七萬"]').length;
+    el('ioBtn').click();
+    const blocked = !el('ioTextarea').value && el('ioCopyBtn').disabled &&
+      el('ioDownloadBtn').disabled && !!el('ioStatus').textContent;
+    el('ioDialog').close();
+    const masked = ai.makePublicView(hand,0).players[1].melds[0].tile;
+    const owner = ai.makePublicView(hand,1).players[1].melds[0].tile;
+    hand.phase='ended';
+    hand.result={ type:'draw', winners:[], deltas:[0,0,0,0], dealerSeat:0,
+      nextDealerSeat:0,nextStreak:1,nextRoundWind:0,nextHandNumber:2 };
+    load();
+    const faces = el('showdownHands').querySelectorAll('.meld-group[data-meld-type="8"] svg[aria-label="九萬"]').length;
+    const review = el('moveLog').textContent;
+    el('ioBtn').click();
+    const restored = !!el('ioTextarea').value && !el('ioCopyBtn').disabled && !el('ioDownloadBtn').disabled;
+    el('ioDialog').close();
+    return {backs,exposed,masked,owner,faces,liveLog,review,open,added,blocked,restored};
+  })()`);
+  assert.deepEqual([kongCheck.backs,kongCheck.exposed,kongCheck.masked,kongCheck.owner,kongCheck.faces],
+    [4,0,-1,8,4],JSON.stringify(kongCheck));
+  assert.deepEqual([kongCheck.open,kongCheck.added,kongCheck.blocked,kongCheck.restored],
+    [4,4,true,true],JSON.stringify(kongCheck));
+  assert.doesNotMatch(kongCheck.liveLog,/9萬|9m/);
+  assert.match(kongCheck.review,/9萬|9m/);
   const dealer = await client.eval(`(() => {
     const core = window.McrmjCore;
     const hand = core.createNewHand({ seed: 251, dealerSeat: 0, initialDealerSeat: 0 });
@@ -118,6 +210,7 @@ async function loadDealerRecord(client) {
     return window.McrmjApp.getState().dealerSeat;
   })()`);
   assert.equal(dealer, 0, 'Imported dealer must not be redrawn');
+  assert.equal(await client.eval("document.getElementById('guideArrow').textContent"), '');
 }
 
 async function openTab(targetUrl) {
@@ -180,7 +273,7 @@ try {
       fwdText: document.getElementById('redoBtn')?.textContent,
       trackerCells: document.querySelectorAll('#tileMatrix .tm-cell').length,
       fanRefRows: document.querySelectorAll('#fanRefList .fan-ref-row').length,
-      moreAppsHref: document.getElementById('moreAppsLink')?.href,
+      moreAppsHref: document.getElementById('moreApps')?.href,
       feedbackHref: document.getElementById('feedbackLink')?.href
     };
   })()`);
@@ -284,6 +377,7 @@ try {
   await desk.client.eval(`document.getElementById('newRoundBtn').click()`);
   await wait(180);
 
+  await checkOpening(desk.client);
   // Button Liveness Audit
   for (const [id, verifyExpr] of [
     ['puzzleBtn', `document.getElementById('puzzleDialog').open`],
@@ -398,14 +492,91 @@ try {
   await wait(450);
   await spec.client.eval(`window.McrmjApp.startLocalP2P({ isHost: false, roomCode: 'MCR8', role: 'spectator' })`);
   await wait(500);
+  const extra = await openTab(url + '?lang=en');
+  watchErrors(extra.client, 'fourth-seat');
+  await wait(500);
+  await extra.client.eval(`window.McrmjApp.startLocalP2P({ isHost: false, roomCode: 'MCR8', role: 'player' })`);
+  await wait(550);
+  const tables = [host,guest,guest2,extra,spec].map(tab=>tab.client);
+  const observe = () => Promise.all(tables.map(c => c.eval('window.McrmjApp.getState()')));
+  const lobby = await observe();
+  assert.ok(lobby.every(s=>s.phase==='opening' && !s.ownValidTileCount && !s.opening), JSON.stringify(lobby));
+  // A spectator leaving before the first throw must not deal from a masked wall.
+  const leaver = await openTab(url + '?lang=en');
+  watchErrors(leaver.client, 'leave-before-roll');
+  await wait(500);
+  await leaver.client.eval(`window.McrmjApp.startLocalP2P({ isHost: false, roomCode: 'MCR8', role: 'spectator' })`);
+  const readLeaver = () => leaver.client.eval('window.McrmjApp.getState()');
+  for (let i = 0; i < 30 && (await readLeaver()).wallArrayLen; i++) await wait(100);
+  assert.equal((await readLeaver()).wallArrayLen, 0);
+  await leaver.client.eval("document.getElementById('disconnectBtn').click()");
+  await wait(100);
+  assert.equal((await readLeaver()).wallArrayLen, 144);
+  leaver.client.close();
+  await tables[0].eval("document.getElementById('roomBegin').click()");
+  for (let turn=0; turn<2; turn++) {
+    await wait(350);
+    const before = await observe();
+    const actor = before.findIndex(s=>s.p2pRole !== 'spectator' && s.p2pSeat === before[0].roller);
+    assert.ok(actor >= 0);
+    for (const [i,c] of tables.entries()) {
+      const canRoll = await c.eval(`(() => {
+        const el=document.getElementById('throwButton'), r=el.getBoundingClientRect();
+        return !el.hidden && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+      })()`);
+      assert.equal(canRoll, i===actor, 'Only the designated player can throw, seat '+i+' turn '+turn);
+    }
+    await tables[actor].eval("document.getElementById('throwButton').click()");
+    await wait(420);
+    const roll = await observe();
+    for (const st of roll) {
+      assert.deepEqual(st.opening,roll[0].opening);
+      assert.equal(st.ownValidTileCount,0);
+    }
+    if (!turn) {
+      for (let i = 0; i < 70; i++) {
+        const ready = await Promise.all(tables.map(c=>c.eval("document.getElementById('throwTotal').textContent.startsWith('2 / 2')")));
+        if (ready.every(Boolean)) break;
+        if (i === 69) throw Error('Second throw did not open: ' + JSON.stringify(await observe()));
+        await wait(100);
+      }
+    }
+    else assert.equal(roll[0].opening.side,before[0].roller);
+  }
+  for (let i=0; i<60 && (await observe()).some(s=>s.phase==='opening'); ++i) await wait(100);
+  const all = await observe();
+  for (const [i, c] of tables.entries()) {
+    const g = await c.eval(`(() => {
+      const el = document.getElementById('windGuide');
+      return { side: document.getElementById('guideArrow').textContent, visible: !!el.offsetWidth,
+        bonuses: Array.from(el.querySelectorAll('.wind-bonus b'), b=>b.textContent) };
+    })()`);
+    assert.ok(g.visible);
+    if (i < 4) {
+      const seat = i === 0 ? 0 : all[i].p2pSeat;
+      assert.equal(g.side, '↓→↑←'[(all[0].opening.side - seat + 4) % 4]);
+      const rank = (seat - all[0].dealerSeat + 4) % 4;
+      assert.equal(g.bonuses.length, rank === 0 ? 1 : 2);
+      assert.ok(['ESWN'[rank], '東南西北'[rank]].includes(g.bonuses.at(-1)), JSON.stringify(g));
+    } else assert.equal(g.bonuses.length, 1);
+  }
+  for (const st of all) {
+    assert.notEqual(st.phase,'opening');
+    assert.deepEqual(st.opening,all[0].opening);
+    assert.equal(st.opening.dice.length,4);
+  }
+  assert.equal(all[3].ownValidTileCount,13+Number(all[3].dealerSeat===all[3].p2pSeat));
+  assert.equal(all[3].otherConcealedNonMaskedCount,0);
+  assert.equal(all[3].wallArrayLen,0);
+  extra.client.close();
   const hSt = await host.client.eval(`window.McrmjApp.getState()`);
   const gSt = await guest.client.eval(`window.McrmjApp.getState()`);
   const g2St = await guest2.client.eval(`window.McrmjApp.getState()`);
   const spSt = await spec.client.eval(`window.McrmjApp.getState()`);
   assert.equal(hSt.room, 'MCR8');
   assert.equal(gSt.room, 'MCR8');
-  const drawnSeats = [0, gSt.p2pSeat, g2St.p2pSeat];
-  assert.equal(new Set(drawnSeats).size, 3, 'Three distinct human seats');
+  const drawnSeats = [0, gSt.p2pSeat, g2St.p2pSeat, all[3].p2pSeat];
+  assert.equal(new Set(drawnSeats).size, 4, 'Four distinct human seats');
   assert.ok(drawnSeats.every(n => Number.isInteger(n) && n >= 0 && n < 4));
   assert.deepEqual(hSt.seatTypes, [0, 1, 2, 3].map(n => drawnSeats.includes(n) ? 'human' : 'ai'));
   assert.equal(gSt.ownValidTileCount, 13 + Number(gSt.p2pSeat === hSt.dealerSeat), 'Dealer receives the extra tile');
@@ -428,7 +599,7 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#playerHand svg.mj-svg').length`), 14);
 
   assert.equal(errors.length, 0, 'Browser errors detected:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mobHandInfo.overflow}px (2-row 14 tiles, 4 tabs), qr=${qrCheck.w}x${qrCheck.h}, fanRef=12 tiers, undo/redo/io=OK, liveness=OK, chaos-ls=OK, de/ar=OK, p2p-4tab-privacy=OK, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mobHandInfo.overflow}px (2-row 14 tiles, 4 tabs), qr=${qrCheck.w}x${qrCheck.h}, fanRef=12 tiers, undo/redo/io=OK, liveness=OK, chaos-ls=OK, de/ar=OK, p2p-5tab-privacy=OK, offline-file=OK, errors=0`);
   desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); guest2.client.close(); spec.client.close(); off.client.close();
 } catch (err) {
   console.error(err);

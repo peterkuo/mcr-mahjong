@@ -27,3 +27,10 @@
 ## 📥 第四層：近期收件區（待壓縮 Inbox）
 
 （尚無待處理項目。）
+
+- 2026-12-30｜莊家為東。第一次由東家擲兩骰，決定第二次擲骰者和開門牆。該家再擲兩骰，兩次點數合計決定跳過的墩數。每花一分，花分不湊八分起和。參考[世界麻將組織 MCR](https://www.mindmahjong.com/adobe/MCR2021.pdf)。
+- 2026-12-30｜開局使用 deferDeal 保留未切牌牆。訪客和觀戰者沒有完整牌牆，開門前離房須取消本機計時並重開單人局。回歸測試見 tools/points.test.mjs 和 tools/test-e2e-edge.mjs。
+
+- 2026-12-30｜開門箭頭用 opening.side 相對於 viewingSeat 計算，跨牆後的 firstSeat 僅供起牌提示。圈風刻和門風刻各兩分，雙風四分。起和門檻不含花分，兩次骰點分列。局況測例在 tools/test-e2e-edge.mjs。
+
+- 2026-12-30｜以 phase === ended 決定暗槓是否亮牌。局中避免從 SVG 標籤、data-meld-type、紀錄、匯出與 AI 公開視圖提前得知他家牌種。核心保留真實牌供結算。測例用九萬暗槓、八萬明槓及七萬加槓，核對流局前後的牌面和匯出。 回歸測試見 tools/test-e2e-edge.mjs。
