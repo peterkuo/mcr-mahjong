@@ -452,10 +452,23 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.25); }
   align-items: center;
   gap: 4px;
 }
-.river { display: flex; flex-wrap: wrap; gap: 2px; align-content: center; justify-content: center; min-height: 28px; overflow: hidden; }
-.river-top, .river-bottom { min-height: 30px; }
-.river-left, .river-right { align-content: center; max-height: 150px; }
-.river-tile { position: relative; width: 24px; height: 32px; flex: 0 0 auto; transition: transform 0.12s, outline 0.12s; }
+.river {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-content: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+.river-top, .river-bottom { flex: none; }
+.river-tile {
+  position: relative;
+  width: var(--river-size, 24px);
+  aspect-ratio: 3 / 4;
+  flex: 0 0 auto;
+  transition: transform 0.12s, outline 0.12s;
+}
 .river-tile.last-discard { outline: 2px solid #59c983; border-radius: 3px; }
 .river-tile.claimed {
   opacity: 0.58;
@@ -961,8 +974,6 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
   .mj-mini-back { width: 16px; height: 22px; }
   .mj-tile-sm { width: clamp(28px, 2.4vw, 36px); height: auto; aspect-ratio: 3 / 4; }
   .sd-tiles .mj-tile-sm { width: clamp(38px, 4.1vw, 52px); height: auto; aspect-ratio: 3 / 4; }
-  .river-tile { width: clamp(33px, 2.85vw, 42px); height: auto; aspect-ratio: 3 / 4; }
-  .river-left, .river-right { max-height: 260px; overflow-y: auto; }
   .compass-hub { min-width: 96px; max-width: 130px; padding: 7px 9px; }
   .discard-pop-tile { width: 64px; height: 86px; }
   .callout-meld .meld-tile { width: 42px; height: 56px; }
@@ -999,11 +1010,9 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: #2d5a46; colo
   .seat-role { display: none; }
   .table-mid { grid-template-columns: 74px minmax(0, 1fr) 74px; gap: 3px; }
   .seat-backs.vertical { display: none; }
-  .seat-back-count { display: inline-flex; }
+  .seat-side .seat-back-count { display: inline-flex; }
   .mj-mini-back { width: 10px; height: 14px; }
   .mj-tile-sm { width: 24px; height: 32px; }
-  .river-tile { width: 26px; height: 35px; }
-  .river-left, .river-right { max-height: 175px; overflow-y: auto; }
   .compass-hub { min-width: 56px; max-width: 76px; padding: 3px 4px; }
   .compass-wind { font-size: 0.88rem; }
   .compass-wall { font-size: 0.64rem; }
@@ -1211,98 +1220,57 @@ button.rule-tag::after { content: " ⓘ"; }
 .throw-seat { z-index: 1; }
 #throwRack1 i:nth-child(8), #throwRack3 i:nth-child(8) { margin-right: min(15cqh, 72px); }
 
-/* Keep the round, break and scoring winds visible from each player's seat. */
+/* The round shares the status strip. The wall break follows the seat. */
 .wind-guide {
-  --guide-gold: #ffdb88;
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: clamp(12px, 2vw, 32px);
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 16px;
-  color: var(--felt-ink);
-  background: var(--felt-chip);
-  border: 1px solid var(--felt-border);
-  border-radius: 9px;
+  background: none;
+  border: 0;
+  padding: 0 3px;
+  font-size: 1.17rem;
+  font-weight: 800;
+  color: #ffdf91;
   cursor: pointer;
   white-space: nowrap;
-  font-size: .98rem;
-  line-height: 1.15;
 }
-html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
-.wind-guide:is(:hover, :focus-visible) { border-color: var(--guide-gold); }
-#guideRound { font-size: 1.38rem; font-weight: 800; color: var(--guide-gold); }
-.guide-break, .guide-bonuses { display: flex; align-items: center; }
-.guide-break { gap: .38em; font-weight: 700; }
-#guideArrow { color: var(--guide-gold); font: bold 1.5em/1 system-ui, sans-serif; }
-.guide-condition { margin-inline-start: auto; font-size: .83rem; color: var(--felt-muted); }
-.guide-bonuses { gap: 20px; }
-.wind-bonus {
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto auto;
-  text-align: start;
-  column-gap: 7px;
-}
-.wind-bonus b {
-  display: grid;
-  place-items: center;
-  grid-row: 1 / 3;
-  width: 30px;
-  height: 36px;
-  font-size: 1.26rem;
-  color: #183d34;
-  background: #fffaf0;
+html[data-felt="linen"] .wind-guide { color: #794700; }
+.seat-break {
+  padding: 1px 5px;
+  font-weight: 800;
   border-radius: 5px;
-  box-shadow: 0 2px 0 #b8ac90;
+  background: #ffdf91;
+  color: #39301a;
+  white-space: nowrap;
+  font-size: .72rem;
 }
-.wind-bonus span { color: var(--felt-muted); font-size: .78rem; font-weight: 600; }
-.wind-bonus strong { color: var(--guide-gold); font-size: 1.05rem; font-weight: 800; }
-@media (max-width: 1120px) {
-  .guide-condition { display: none; }
-  .guide-bonuses { margin-inline-start: auto; }
+.seat-side .seat-chip { flex-wrap: wrap; justify-content: center; }
+.seat-side .seat-break { order: 1; }
+.hand-actions:not(:has(button:not([hidden]))) { display: none; }
+@media (max-width: 959px) {
+  .wind-guide { font-size: 1rem; }
+  .seat-chip { row-gap: 2px; }
+  .seat-side .seat-chip { border-radius: 10px; padding-inline: 3px; }
+  .seat-side .seat-break { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .center-arena { padding: 3px; gap: 2px; }
+  .river-mid-row { gap: 2px; }
+  .river { gap: 1px; }
 }
-@media (max-width: 600px) {
-  .wind-guide { min-height: 46px; padding: 4px 8px; gap: 10px; font-size: .88rem; }
-  #guideRound { font-size: 1.08rem; }
-  .guide-break { gap: 2px; }
-  .guide-bonuses { gap: 12px; }
-  .wind-bonus { column-gap: 4px; }
-  .wind-bonus b { width: 25px; height: 31px; font-size: 1.1rem; }
-  .wind-bonus span { font-size: .73rem; }
-  .wind-bonus strong { font-size: .92rem; }
-}
-@media (max-width: 374px) {
-  .wind-guide { padding-inline: 5px; gap: 6px; font-size: .79rem; }
-  #guideRound { font-size: .96rem; }
-  .guide-bonuses { gap: 7px; }
-  .wind-bonus b { width: 22px; height: 29px; font-size: 1rem; }
-  .wind-bonus strong { font-size: .81rem; }
+@media (max-width: 540px), (max-width: 959px) and (max-height: 550px) {
+  #openingInfo { display: none; }
 }
 
-/* Short landscape windows need room for both the guide and the action row. */
-@media (min-width: 560px) and (max-width: 959px) and (max-height: 600px) {
-  .table-felt { gap: 2px; }
-  .wind-guide { min-height: 39px; padding: 3px 10px; }
-  #guideRound { font-size: 1rem; }
-  .wind-bonus b { width: 24px; height: 29px; font-size: 1rem; }
-  .wind-bonus span { font-size: .68rem; }
-  .wind-bonus strong { font-size: .86rem; }
-  .self-zone { gap: 2px; }
-  .player-hand { flex-direction: row; align-items: flex-end; min-height: 0; gap: 2px; padding: 6px 0 1px; }
-  .player-hand .hand-row { display: contents; }
-  .player-hand .tile-btn { height: auto; width: 37px; flex: 0 1 37px; aspect-ratio: 3 / 4; }
-  .tile-preview-strip:empty { display: none; }
-  .seat-top { flex-direction: row; justify-content: center; align-items: center; }
-  .seat-top .seat-backs { display: none; }
-  .mj-tile-sm { width: 19px; height: 25px; }
-  .mobile-quick-bar .mq-btn, .hand-actions .act-btn { min-height: 34px; }
+/* Keep the hand at the bottom without reserving a row for a discard button. */
+@media (min-width: 960px) {
+  .self-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .hand-actions { grid-area: 1 / 2; }
+  .tile-preview-strip, .player-hand { grid-column: 1 / -1; }
 }
 
 /* Keep long rivers in their own grid row, away from claim hit targets. */
 .table-mid, .river-mid-row { grid-template-rows: minmax(0, 1fr); }
-.river-left, .river-right { max-height: 100%; overflow-y: auto; }
 .table-felt:has(.claim-bar:not([hidden])) .table-mid { overflow: clip; }
 .claim-bar, .chi-picker {
   position: relative;
@@ -1315,28 +1283,56 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
   .table-felt:has(.claim-bar:not([hidden])) :is(.tile-preview-strip, .hand-actions) { display: none; }
 }
 @media (max-width: 959px) and (max-height: 700px) {
-  .table-felt:has(.claim-bar:not([hidden])) :is(.mobile-quick-bar, .seat-top .seat-backs) { display: none; }
-  .table-felt:has(.claim-bar:not([hidden])) .seat-top { flex-direction: row; justify-content: center; }
+  .table-felt:has(.claim-bar:not([hidden])) .mobile-quick-bar { display: none; }
+  .seat-top { flex-direction: row; justify-content: center; }
+  .seat-top .seat-backs { display: none; }
+  #seat2BackCount { display: inline-flex; flex-shrink: 0; }
+  .seat-top .seat-chip { flex-shrink: 0; }
+  .seat-top .seat-extras { min-width: 0; }
+  .seat-top .mj-tile-sm { width: 18px; height: 24px; }
+  .table-mid { grid-template-columns: 60px minmax(0, 1fr) 60px; }
+  .seat-side .mj-tile-sm { width: 16px; height: 21px; }
+  .seat-side .seat-name { display: none; }
+  .seat-side .seat-chip { gap: 2px; }
+  .compass-hub { min-width: 42px; max-width: 50px; padding: 3px 2px; }
+  .compass-wind { font-size: .74rem; }
+  .tile-preview-strip:empty { display: none; }
   .table-felt:has(.claim-bar:not([hidden])) .seat-extras { min-width: 0; overflow-x: auto; flex-wrap: nowrap; }
   .table-felt:has(.claim-bar:not([hidden])) .seat-extras > div { flex-wrap: nowrap; }
-  .table-felt:has(.claim-bar:not([hidden])) .river-mid-row { min-height: 42%; overflow: clip; }
 }
-@media (min-width: 560px) and (max-width: 959px) and (max-height: 550px) {
-  .wind-guide { padding-inline: 4px; gap: 5px; min-height: 38px; overflow-x: auto; }
-  .guide-bonuses { gap: 6px; }
-  .wind-bonus { column-gap: 3px; }
-  .table-meta-bar { overflow-x: auto; }
-  /* Reserve one side for the full hand on short landscape screens. */
-  .table-felt:has(.claim-bar:not([hidden])) { padding-right: 49%; }
-  .table-felt:has(.claim-bar:not([hidden])) :is(.self-zone, .chi-picker) {
+@media (min-width: 560px) and (max-width: 959px) and (max-height: 600px) {
+  /* Leave the full left column for the four rivers, even before a claim. */
+  .table-felt { gap: 2px; }
+  .table-meta-bar { gap: 3px; }
+  .table-meta-bar .rule-tag { flex: 1; }
+  #openingInfo { display: none; }
+  .table-felt:has(.throw-stage[hidden]) { padding-right: 49%; }
+  .table-felt:has(.throw-stage[hidden]) :is(.self-zone, .mobile-quick-bar, .chi-picker) {
     position: absolute;
     right: 5px;
     width: calc(49% - 10px);
   }
-  .chi-picker { top: 5px; }
-  .self-zone { bottom: 6px; }
-  .table-felt:has(.claim-bar:not([hidden])) .player-hand { flex-direction: column; }
-  .table-felt:has(.claim-bar:not([hidden])) .hand-row { display: flex; }
+  .self-zone { bottom: 6px; gap: 2px; }
+  .player-hand { min-height: 0; gap: 3px; padding: 6px 0 1px; }
+  .player-hand .tile-btn { height: min(52px, 12vh); }
+  .hand-actions .act-btn { min-height: 40px; }
+  .tile-preview-strip:empty { display: none; }
+  .seat-callout.pos-0 { top: 0; bottom: auto; }
+  .table-felt:has(.throw-stage[hidden]) :is(.mobile-quick-bar, .chi-picker) { top: 5px; }
+  .table-felt:has(.chi-picker:not([hidden])) .mobile-quick-bar { display: none; }
+}
+@media (min-width: 560px) and (max-width: 959px) and (max-height: 360px) {
+  .self-zone .tile-preview-strip { display: none; }
+  .self-zone .mj-tile-sm { width: 17px; height: 23px; }
+  .self-zone .tile-btn { height: 34px; }
+  .hand-actions .act-btn { min-height: 34px; }
+}
+@media (min-width: 560px) and (max-width: 720px) and (max-height: 390px) {
+  .table-mid { grid-template-columns: 50px minmax(0, 1fr) 50px; }
+  .seat-side .seat-back-count { font-size: .6rem; }
+  .seat-side .mj-tile-sm { width: 13px; height: 17px; }
+  .compass-wall, .compass-wind { display: none; }
+  .compass-hub { min-width: 34px; max-width: 40px; }
 }
 @media (max-width: 959px) and (max-height: 610px) {
   .claim-bar:has(.claim-btn:nth-of-type(4)) {
@@ -1347,11 +1343,33 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
     padding-inline: 3px;
     font-size: .78rem;
   }
-  .table-felt:has(.claim-bar:not([hidden])) .discard-pop {
-    flex-direction: row;
+  .table-felt:has(.claim-bar:not([hidden])) .discard-pop-tile { width: 33px; height: 44px; }
+  .table-felt:has(.claim-bar:not([hidden])) .discard-pop-label { display: none; }
+}
+@media (max-width: 959px) {
+  /* Hold the enlarged discard in the middle, clear of both rivers and the claim controls. */
+  .table-felt:has(.claim-bar:not([hidden])) .compass-hub:has(#discardPop:not([hidden])) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .table-felt:has(.claim-bar:not([hidden])) .compass-hub:has(#discardPop:not([hidden])) > :not(#discardPop) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .table-felt:has(.claim-bar:not([hidden])) #discardPop {
+    position: static;
+    transform: none;
     padding: 2px;
   }
-  .table-felt:has(.claim-bar:not([hidden])) .discard-pop-tile { width: 33px; height: 44px; }
+}
+@media (max-height: 360px) and (max-width: 959px) {
+  .claim-bar { padding-block: 1px; }
+  .table-felt:has(.claim-bar:not([hidden])) .discard-pop-tile { width: 27px; height: 36px; }
+  .table-felt:has(.claim-bar:not([hidden])) .center-arena { padding: 1px; gap: 1px; }
 }
 </style>
 </head>
@@ -1400,14 +1418,8 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
               </div>
             </div>
           </div>
-          <button type="button" id="windGuide" class="wind-guide" aria-haspopup="dialog" hidden>
-            <strong id="guideRound"></strong>
-            <span class="guide-break"><b id="guideArrow" dir="ltr" aria-hidden="true"></b><span id="guideSide"></span></span>
-            <span class="guide-condition" data-text="windSet"></span>
-            <span id="guideBonuses" class="guide-bonuses"></span>
-          </button>
-          <!-- Compact Status Strip -->
           <div class="table-meta-bar">
+            <button type="button" id="windGuide" class="wind-guide" aria-haspopup="dialog" hidden></button>
             <button type="button" class="rule-tag" id="openingInfo" aria-haspopup="dialog" hidden></button>
             <button type="button" id="ruleTag" class="rule-tag" aria-haspopup="dialog">144 · MCR 81 · Min 8</button>
             <span id="wallMeta" class="wall-meta" dir="ltr">E1 · 83</span>
@@ -1422,6 +1434,7 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
               <span class="seat-name" id="seat2Name">West</span>
               <span class="seat-role" id="seat2Role">AI</span>
               <span class="seat-dealer" id="seat2Dealer" hidden></span>
+              <span class="seat-break" id="seat2Break" hidden></span>
               <span class="seat-score" id="seat2Score" dir="ltr">0</span>
             </div>
             <div class="seat-extras">
@@ -1429,6 +1442,7 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
               <div class="seat-melds" id="seat2Melds"></div>
             </div>
             <div class="seat-backs" id="seat2Backs" aria-hidden="true"></div>
+            <span id="seat2BackCount" class="seat-back-count" aria-hidden="true"></span>
             <div id="seat2Callout" class="seat-callout pos-2" hidden aria-hidden="true"></div>
           </div>
 
@@ -1440,6 +1454,7 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
                 <span class="seat-name" id="seat1Name">South</span>
                 <span class="seat-role" id="seat1Role">AI</span>
                 <span class="seat-dealer" id="seat1Dealer" hidden></span>
+                <span class="seat-break" id="seat1Break" hidden></span>
                 <span class="seat-score" id="seat1Score" dir="ltr">0</span>
               </div>
               <div class="seat-flowers" id="seat1Flowers"></div>
@@ -1459,11 +1474,11 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
                   <div id="compassWall" class="compass-wall" dir="ltr">83</div>
                   <div id="compassMinFan" class="compass-minfan">≥8</div>
                   <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
+                  <div id="discardPop" class="discard-pop" hidden aria-hidden="true"></div>
                 </div>
                 <div id="river3" class="river river-right" data-river-seat="3" aria-label="North discards"></div>
               </div>
               <div id="river0" class="river river-bottom" data-river-seat="0" aria-label="East (You) discards"></div>
-              <div id="discardPop" class="discard-pop" hidden aria-hidden="true"></div>
             </div>
 
             <div id="seat3" class="seat seat-side seat-left" data-seat="3">
@@ -1472,6 +1487,7 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
                 <span class="seat-name" id="seat3Name">North</span>
                 <span class="seat-role" id="seat3Role">AI</span>
                 <span class="seat-dealer" id="seat3Dealer" hidden></span>
+                <span class="seat-break" id="seat3Break" hidden></span>
                 <span class="seat-score" id="seat3Score" dir="ltr">0</span>
               </div>
               <div class="seat-flowers" id="seat3Flowers"></div>
@@ -1509,6 +1525,7 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
                 <span class="seat-name" id="seat0Name">East (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-dealer" id="seat0Dealer" hidden></span>
+                <span class="seat-break" id="seat0Break" hidden></span>
                 <span class="seat-score" id="seat0Score" dir="ltr">0</span>
               </div>
               <div id="selfMelds" class="seat-melds self-melds"></div>
@@ -1521,7 +1538,6 @@ html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
 
             <!-- Action Row -->
             <div class="hand-actions">
-              <button id="discardBtn" type="button" class="act-btn primary" data-text="discard">Discard</button>
               <button id="zimoBtn" type="button" class="act-btn win-btn" hidden data-text="zimo">Self-Draw</button>
               <button id="kongSelfBtn" type="button" class="act-btn" hidden data-text="kong">Kong</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
@@ -1908,7 +1924,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v010';
+const RELEASE = 'v011';
 </script>
 <script>
 'use strict';
@@ -2002,7 +2018,7 @@ const messages = {
     "yourTurn": "Your turn",
     "seatTurn": "{name}’s turn",
     "waitingClaim": "Choose action",
-    "tapAgainToDiscard": "Tap again or press Discard",
+    "tapAgainToDiscard": "Tap the same tile again to discard",
     "roundComplete": "Hand Complete",
     "drawGame": "Exhaustive Draw",
     "winnerZimo": "{name} wins by Self-Draw ({fan} pts)",
@@ -2073,7 +2089,7 @@ const messages = {
     "shareDesc": "Scan the QR code or copy the link to share the rules or puzzle.",
     "cryptoVerified": "SRA wall verified ({n} tiles)",
     "cryptoFailed": "SRA verification failed!",
-    "helpPlay": "**Playing & Anti-Misclick.** Tap a tile once to raise it and highlight matching tiles across all four rivers; tap it again or press **Discard** to play.",
+    "helpPlay": "**Playing & Anti-Misclick.** Tap a tile once to raise it and highlight matching tiles across all four rivers; tap the same tile again to discard.",
     "helpMcr": "**MCR 81-Fan & 8-Point Rule.** Standard 144-tile Guobiao Mahjong follows all 5 principles (Non-Repeat, Non-Separation, Non-Identical, Account-Highest, Once-Only). Flowers add +1 pt each but **never count toward the 8-point minimum**.",
     "helpUndo": "**Undo & Forward.** Unlimited undo vs AI; human-to-human games require consent. Use **↶ Undo │ ↷ Forward**.",
     "helpEval": "**Evaluation (◎ Eval).** Shows exact 13-tile shanten (incl. Seven Pairs, 13 Orphans, Knitted), ukeire, projected fan vs 8-point threshold, and deal-in risk using public info only.",
@@ -2328,7 +2344,7 @@ const messages = {
     "yourTurn": "輪到你",
     "seatTurn": "輪到 {name}",
     "waitingClaim": "請選擇動作",
-    "tapAgainToDiscard": "再點一次或按「打出」",
+    "tapAgainToDiscard": "再點同一張出牌",
     "roundComplete": "本盤結束",
     "drawGame": "流局（荒莊）",
     "winnerZimo": "{name} 自摸（{fan} 分）",
@@ -2399,7 +2415,7 @@ const messages = {
     "shareDesc": "掃描 QR Code 或複製連結，分享目前規則或國標做番殘局。",
     "cryptoVerified": "SRA 加密牌牆驗牌通過（{n} 張）",
     "cryptoFailed": "SRA 驗牌異常！",
-    "helpPlay": "**出牌與防誤觸。** 輕點手牌會先浮起並同步高亮四家牌河中的相同牌；再點一次或按「**打出**」才會出牌，避免誤觸放槍。",
+    "helpPlay": "**出牌與防誤觸。** 輕點手牌會先浮起並同步高亮四家牌河中的相同牌；再點同一張才會出牌，點別張可改選，避免誤觸放槍。",
     "helpMcr": "**國標 81 番與 8 分起和。** 完整支援五大計分原則（不重複、不拆移、不得相同、就高不就低、套算一次）。花牌自動補花並各計 **+1 分**，但**不計入 8 分起和門檻**；自摸各付「番＋8底」，點和由點炮者付「番＋8底」、另兩家各付「8底」。",
     "helpUndo": "**悔棋與前進。** 單人對電腦隨時無條件同意悔棋；真人間採請求同意制。工具列統一使用 **↶ 悔棋 │ ↷ 前進**。",
     "helpEval": "**即時評估（◎ 評估）。** 僅依自身手牌與公開資訊計算精確 13 張向聽數（含七對、十三么、全不靠、組合龍）、進張枚數、預計番數與是否達 8 分門檻，以及放槍風險。",
@@ -8060,6 +8076,9 @@ for (const [code, labels] of Object.entries({
       const nameEl = $('seat' + rel + 'Name');
       const roleEl = $('seat' + rel + 'Role');
       const dealEl = $('seat' + rel + 'Dealer');
+      const marker = $('seat' + rel + 'Break');
+      marker.hidden = state.phase === 'opening' || state.opening?.side !== seat;
+      marker.textContent = marker.hidden ? '' : t('guideBreak');
       const scEl = $('seat' + rel + 'Score');
       if (windEl) windEl.textContent = windLabel(sw);
       if (nameEl) nameEl.textContent = seatDisplayName(seat);
@@ -8124,6 +8143,37 @@ for (const [code, labels] of Object.entries({
     renderActionsAndClaims();
     renderVisualOverlays();
     renderRoundResult();
+    if (!riverFrame) riverFrame = requestAnimationFrame(() => {
+      riverFrame = 0;
+      fitRivers();
+    });
+  }
+
+  // One scale for all four rivers. Top and bottom span the full width,
+  // while the two side stacks share their row with the compass.
+  let riverFrame = 0;
+  function fitRivers() {
+    const arena = document.querySelector('.center-arena');
+    if (!arena.clientHeight) return;
+    const hubHeight = arena.querySelector('.compass-hub').getBoundingClientRect().height;
+    const full = $('river0').getBoundingClientRect().width;
+    const side = Math.min($('river1').getBoundingClientRect().width, $('river3').getBoundingClientRect().width);
+    const box = getComputedStyle(arena);
+    const height = arena.clientHeight - 2 * (parseFloat(box.paddingTop) + parseFloat(box.rowGap)) - 1;
+    const gap = parseFloat(getComputedStyle($('river0')).columnGap);
+    const counts = [0, 1, 2, 3].map(i => $('river' + i).childElementCount);
+    const cap = innerWidth < 960 ? 26 : Math.min(42, Math.max(33, innerWidth * .0285));
+    let width = Math.floor(Math.min(cap, side));
+    function stack(n, space) {
+      const columns = Math.max(1, Math.floor((space + gap) / (width + gap)));
+      const rows = Math.ceil(n / columns);
+      return rows * (width * 4 / 3 + gap) - (rows ? gap : 0);
+    }
+    for (; width > 1; width--) {
+      const middle = Math.max(hubHeight, stack(Math.max(counts[1], counts[3]), side));
+      if (stack(counts[0], full) + middle + stack(counts[2], full) <= height) break;
+    }
+    arena.style.setProperty('--river-size', width + 'px');
   }
 
   function renderSelfHand() {
@@ -8249,7 +8299,6 @@ for (const [code, labels] of Object.entries({
     const canActSelf = state && state.phase === 'playing' && state.turnPhase === 'discard' &&
       state.currentTurn === viewingSeat && isLocalControlSeat(viewingSeat);
 
-    $('discardBtn').disabled = !canActSelf || selectedTileUid === null;
     $('clearSelBtn').disabled = selectedTileUid === null;
     $('hintBtn').disabled = !canActSelf || !isEvalAllowedForSeat(viewingSeat);
 
@@ -9410,11 +9459,7 @@ for (const [code, labels] of Object.entries({
     const seat = spectator ? null : (viewingSeat - state.dealerSeat + 4) % 4;
     const title = windHand(round, state.dealerSeat, true);
     const wall = rel === null ? t('guideBreak') + (zh ? '未知' : ' —') : (zh ? pos : '') + t('guideBreak');
-    $('guideRound').textContent = title;
-    $('guideArrow').textContent = rel === null ? '' : '↓→↑←'[rel];
-    $('guideSide').textContent = wall;
-
-    const bonuses = $('guideBonuses');
+    guide.textContent = title.replace(/局$/, '');
     const unit = zh ? '分' : '';
     const points = 2;
     const winds = [[round, t('guideRound'), points]];
@@ -9423,30 +9468,12 @@ for (const [code, labels] of Object.entries({
     } else if (seat !== null) {
       winds.push([seat, t('guideSeat'), points]);
     }
-    const key = JSON.stringify([getActiveLang(), winds]);
-    if (bonuses.dataset.key !== key) {
-      bonuses.dataset.key = key;
-      bonuses.replaceChildren();
-      for (const [wind, label, n] of winds) {
-        const group = document.createElement('span');
-        group.className = 'wind-bonus';
-        const tile = document.createElement('b');
-        tile.textContent = windLabel(wind);
-        const caption = document.createElement('span');
-        caption.textContent = label;
-        const value = document.createElement('strong');
-        value.dir = 'ltr';
-        value.textContent = '+' + n + unit;
-        group.append(tile, caption, value);
-        bonuses.append(group);
-      }
-    }
     const breakInfo = zh || rel === null ? wall : wall + ' ' + pos;
     const detail = winds.map(([w, label, n]) => label + ' ' + windLabel(w) + ' +' + n + unit).join(' · ');
-    guide.title = title + ' · ' + breakInfo + '\n' + t('windSet') + ' · ' + detail;
-    guide.title += '\n' + t('ruleMinFan') + ' · ' + state.rules.minFan;
-    if (state.rules.withFlowers) guide.title += '\n' + t('ruleFlowers');
-    guide.setAttribute('aria-label', guide.title);
+    guide.dataset.details = title + ' · ' + breakInfo + '\n' + t('windSet') + ' · ' + detail;
+    guide.dataset.details += '\n' + t('ruleMinFan') + ' · ' + state.rules.minFan;
+    if (state.rules.withFlowers) guide.dataset.details += '\n' + t('ruleFlowers');
+    guide.setAttribute('aria-label', guide.dataset.details);
   }
 
   function renderOpening() {
@@ -9495,6 +9522,9 @@ for (const [code, labels] of Object.entries({
 
   function bindTablePoints() {
     bindOpening();
+    const riverObserver = new ResizeObserver(fitRivers);
+    riverObserver.observe(document.querySelector('.center-arena'));
+    riverObserver.observe(document.querySelector('.compass-hub'));
     $('ruleTag').addEventListener('click', () => { if (state) showPointDetails(state.rules); });
     const changed = () => {
       updatePointPreview();
@@ -9530,7 +9560,7 @@ for (const [code, labels] of Object.entries({
 
   function showPointDetails(rules) {
     const guide = $('windGuide');
-    const summary = guide.hidden ? '' : guide.title + '\n\n';
+    const summary = guide.hidden ? '' : guide.dataset.details + '\n\n';
     $('pointTerms').textContent = summary + (openingText() ? openingText() + '\n\n' : '') + pointFields.map(key => {
       const label = $('points-' + key).labels[0].querySelector('span').textContent;
       return label + ' ' + rules[key];
@@ -9569,10 +9599,6 @@ for (const [code, labels] of Object.entries({
       renderAll();
     });
 
-    $('discardBtn').addEventListener('click', () => {
-      if (selectedTileUid === null) { showToast(t('selectFirst')); return; }
-      performHumanDiscard(selectedTileUid);
-    });
     $('zimoBtn').addEventListener('click', () => {
       if (isP2PGuest()) {
         activeTransport.sendTo(activeTransport.hostPeerId, {
@@ -9761,6 +9787,9 @@ for (const [code, labels] of Object.entries({
       try {
         const loaded = C.importRecordText($('ioTextarea').value);
         clearAiTimer(); state = loaded; selectedTileUid = null; resultDismissed = false;
+        // Never carry the previous discard overlay into an imported position.
+        lastVisualRoundKey = '';
+        syncVisualCuesFromState();
         $('ioStatus').textContent = t('ioLoaded'); renderAll(); $('ioDialog').close();
       } catch (err) {
         $('ioStatus').textContent = t('ioError') + ' ' + err.message;
