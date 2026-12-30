@@ -1088,8 +1088,12 @@
           return '<li>' + who + t('actAnkan') + (reveal ? ' ' + shortTileLabel(ev.tileType) : '') + '</li>';
         }
         if (ev.type === 'kong' || ev.type === 'kakan') return '<li>' + who + t('kong') + (ev.tileType >= 0 ? ' ' + shortTileLabel(ev.tileType) : '') + '</li>';
-        if (ev.type === 'zimo') return '<li>' + who + t('zimo') + ' ' + t('fanSimple', { n: ev.fan }) + '</li>';
-        if (ev.type === 'ron') return '<li>' + who + t('hu') + ' ' + t('fanSimple', { n: ev.fan }) + '</li>';
+        if (ev.type === 'zimo' || ev.type === 'ron') {
+          const tile = Number.isInteger(ev.uid) ? '<b>' + shortTileLabel(T.tileType(ev.uid)) + '</b>' : '';
+          const source = ev.type === 'ron' && Number.isInteger(ev.from) ? seatDisplayName(ev.from) + ' → ' : '';
+          const action = t(ev.type === 'zimo' ? 'zimo' : 'hu');
+          return '<li>' + source + tile + (tile ? ' · ' : '') + who + action + ' ' + t('fanSimple', { n: ev.fan }) + '</li>';
+        }
         if (ev.type === 'draw_game') return '<li>' + t('drawGame') + '</li>';
         return '<li>' + ev.type + '</li>';
       }).join('');
@@ -1189,6 +1193,67 @@
       '</strong><div class="tai-tags">' + tags + '</div></div>';
   }
 
+  // Use the recorded physical tile, including UID 0. A sorted hand cannot tell us what was drawn.
+  function renderWinningPlays(res) {
+    const box = $('winningPlays');
+    box.replaceChildren();
+    const bySeat = new Map();
+    const plays = new Map();
+    for (const w of res.winners || []) {
+      const uid = w.winUid;
+      if (!Number.isInteger(uid) || uid < 0 || uid >= 144) continue;
+      const self = res.type === 'zimo';
+      const from = self ? null : res.discarderSeat;
+      if (!self && !state.players[from]) continue;
+      bySeat.set(w.seat, uid);
+      // One physical discard may be claimed by several players.
+      if (!plays.has(uid)) plays.set(uid, { from, winners: [] });
+      plays.get(uid).winners.push(w);
+    }
+    box.hidden = plays.size === 0;
+    for (const [uid, { from, winners }] of plays) {
+      const self = from === null;
+      const robbed = !self && (state.log?.some(e => e.uid === uid && e.seat === from && e.type === 'kakan_try') ||
+        winners.some(w => w.items.some(item => item.key === 'robbingTheKong')));
+      const row = document.createElement('div');
+      row.className = 'winning-play' + (self ? ' self-draw' : '');
+      row.dataset.uid = uid;
+      const add = (parent, tag, cls, text) => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        if (text != null) el.textContent = text;
+        parent.append(el);
+        return el;
+      };
+      const arrow = () => add(row, 'span', 'win-arrow', document.documentElement.dir === 'rtl' ? '←' : '→').setAttribute('aria-hidden', 'true');
+      let action = self ? t('zimo') : t('hu');
+      if (robbed) action = t('fan_robbingTheKong');
+      if (!self) {
+        const source = add(row, 'div', 'win-source');
+        add(source, 'span', 'win-role', robbed ? t('kong') : t('winDiscarder'));
+        add(source, 'strong', 'win-seat', seatDisplayName(from));
+        arrow();
+      }
+      const tile = add(row, 'div', 'win-face');
+      add(tile, 'span', 'win-picture').innerHTML = T.renderTileSvg(uid, { showIndex: prefs.showIndex });
+      add(tile, 'b', 'win-name', shortTileLabel(T.tileType(uid)));
+      if (!self) arrow();
+      const target = add(row, 'div', 'win-target');
+      add(target, 'span', 'win-role', action);
+      for (const w of winners) add(target, 'strong', 'win-seat', seatDisplayName(w.seat));
+      box.append(row);
+    }
+    return bySeat;
+  }
+
+  function showdownTiles(pl, uid) {
+    const show = u => T.renderTileSvg(u, { showIndex: prefs.showIndex });
+    const rest = pl.hand.filter(u => u !== uid);
+    const tiles = rest.map(u => '<span class="mj-tile-sm">' + show(u) + '</span>').join('');
+    return uid == null ? tiles : tiles + '<span class="mj-tile-sm winning-tile">' + show(uid) + '</span>';
+  }
+
+  let lastShownResult = null;
   function renderRoundResult() {
     const ov = $('roundResult');
     if (!state || state.phase !== 'ended' || !state.result) {
@@ -1202,6 +1267,11 @@
     }
     ov.hidden = false;
     const res = state.result;
+    const wins = renderWinningPlays(res);
+    if (lastShownResult !== res) {
+      ov.querySelector('.result-card').scrollTop = 0;
+      lastShownResult = res;
+    }
     if (res.type === 'draw') {
       $('resultHeadline').textContent = t('drawGame');
       $('resultSub').textContent = windHand(res.nextRoundWind, res.nextDealerSeat);
@@ -1216,7 +1286,7 @@
     } else {
       const tot = res.winners.reduce((s, w) => s + w.totalFan, 0);
       $('resultHeadline').textContent = t('multiWinner', { count: res.winners.length, fan: tot });
-      $('resultSub').textContent = seatDisplayName(res.discarderSeat);
+      $('resultSub').textContent = wins.size ? '' : seatDisplayName(res.discarderSeat);
       $('resultBreakdown').innerHTML = res.winners.map(renderFanBox).join('');
     }
 
@@ -1264,11 +1334,8 @@
     $('showdownHands').innerHTML = [0, 1, 2, 3].map(s => {
       const pl = state.players[s];
       const meldsHtml = pl.melds.map(renderMeldHtml).join('');
-      const handHtml = pl.hand.map(u => '<span class="mj-tile-sm">' + T.renderTileSvg(u, { showIndex: prefs.showIndex }) + '</span>').join('');
-      const winTileHtml = (pl.winResult && pl.winResult.type === 'ron' && pl.winResult.winUid != null)
-        ? '<span class="mj-tile-sm highlight">' + T.renderTileSvg(pl.winResult.winUid, { showIndex: prefs.showIndex }) + '</span>'
-        : '';
-      return '<div class="sd-row"><div class="sd-head">' + seatDisplayName(s) + '</div><div class="sd-tiles">' + meldsHtml + handHtml + winTileHtml + '</div></div>';
+      const handHtml = showdownTiles(pl, wins.get(s));
+      return '<div class="sd-row"><div class="sd-head">' + seatDisplayName(s) + '</div><div class="sd-tiles">' + meldsHtml + handHtml + '</div></div>';
     }).join('');
   }
 
